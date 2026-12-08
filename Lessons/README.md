@@ -1,6 +1,6 @@
 # Záznamy z výuky
 
-Každá odučená dvouhodinovka má samostatný soubor s datem a krátkým tématem v názvu. Soubor obsahuje grafický náhled, souhrn hlavních témat a úkoly pro studenty. Text vychází z automaticky vytvořených poznámek Plaudu a je určený jako pomůcka k aktuálnímu zadání předmětu.
+Každá odučená dvouhodinovka má samostatný soubor s datem a krátkým tématem v názvu. Soubor obsahuje původní souhrn v Markdownu vytvořený Plaud AI a místní grafický náhled tématu. Interní odkazy Plaudu na přepis se mimo jeho aplikaci nezobrazují, proto jsou ze souborů odstraněny.
 
 ## Hodiny
 
