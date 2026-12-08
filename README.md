@@ -6,6 +6,10 @@ Repositories for teaching purposes at SPOS DK
 
 Repository pro vyuku na SPOS DK
 
+## Záznamy z výuky
+
+- [Přehled hodin a přepisy](Lessons/README.md)
+
 ## Práce s Linuxem
 
 - [Dokumentace v Linuxu](Docs/Linux_Dokumentace.md)

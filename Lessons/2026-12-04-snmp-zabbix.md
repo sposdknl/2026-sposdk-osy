@@ -1,0 +1,497 @@
+# 4. 12. 2026 – SNMP a monitoring v Zabbixu
+
+- Předmět: Operační systémy (SPOŠ DK)
+- Zdroj: Plaud, ID záznamu f_01a24032086b7edd9f5e1991981dc93d
+
+## Co se řešilo
+
+- Monitoring síťových zařízení přes SNMP, rozdíly verzí SNMP a použití nástrojů snmpget a snmpwalk.
+- pfSense jako monitorované zařízení, propojení virtuálních strojů a ověření SNMP ve společné síti.
+- Stažení a import Zabbix Appliance 8 do VirtualBoxu, nastavení přístupu a druhé síťové karty.
+- Kontrola odevzdaných prací a požadavek na funkční, srozumitelně popsané řešení.
+
+## Co si odnést do další hodiny
+
+- Stáhnout a spustit Zabbix Appliance 8 ve VirtualBoxu a ověřit, že běží.
+- Doplnit repozitář o vlastní změny a funkční výsledek; při potížích kontaktovat vyučujícího.
+
+## Přepis hodiny
+
+> Automaticky upravený přepis z Plaudu. Může obsahovat chyby v rozpoznání řeči, názvů a mluvčích; časové značky jsou od začátku nahrávky.
+
+### 00:00:00–00:10:00
+
+- **00:00:37 · Speaker 1:** Tak, dobré ráno.
+- **00:00:41 · Speaker 1:** Docházka, kdo chybí vizuálně.
+- **00:00:48 · Speaker 1:** Kaválek, tady vidím.
+- **00:00:51 · Speaker 1:** Nějaký pozdní příchody asi, babka David jsou tady,
+- **00:00:55 · Speaker 1:** Rozenský.
+- **00:00:58 · Speaker 2:** Takže vás tu má být pětadvacet jo schválně 4 napočítal co ten dvacátý pátej nevím,
+- **00:01:19 · Speaker 1:** Já si to nechám.
+- **00:01:21 · Speaker 1:** Takže dnešní téma hodiny je pofosens, SNMP a Vagrant.
+- **00:01:28 · Speaker 1:** Ještě teda než začneme, tak k těm vašim pracem. Ještě jsem to neoznámkoval, nebo respektive tady to AI nějak oznámkovala, ale samozřejmě to já musím projít ručně.
+- **00:01:42 · Speaker 1:** Co jsem do těch prací jako nahlížel,
+- **00:01:45 · Speaker 1:** Tak v podstatě dost jste tam jako čarovali s AI, což je jako dobře. Já jsem vám to, já jsem vám to jako nezakázal,
+- **00:01:54 · Speaker 1:** Ale byl bych rád, abyste to uměli a u toho, u koho si všimnu teda, že to tam je takový jako hodně hodně AI řešený,
+- **00:02:02 · Speaker 1:** Tak si asi dám tu práci a pustím si to. A když to nebude fungovat, tak jako prostě známka dolů minimálně.
+- **00:02:09 · Speaker 1:** Tak jenom bacha na to,
+- **00:02:11 · Speaker 1:** Používejte AI. Já vám v tom vlastně naopak podporuju,
+- **00:02:16 · Speaker 1:** Ale prostě musí to být funkční, protože ono to udělá spoustu věcí za vás, vy ty věci o tom nedomýšlíte, protože ty zdalosti nemáte, není to žádná výtka proti vám, ale prostě ho to tak je,
+- **00:02:29 · Speaker 1:** Protože se to učíte, takže bych sem pak mohl taky přistoupit k tomu, že si někoho tady jako ty zvuk tabuli, můžete mi to odprezentovat, proč jste to dělali, jak jste to... Jo, takže jako já vás za to nefeskuju, říkám jenom to, že AI je prostě dobrej nástroj,
+- **00:02:50 · Speaker 1:** Ale prostě dělám tu věci za vás, aby pak nevíte ty souvislosti.
+- **00:02:56 · Speaker 1:** Takže známkování proběhne asi během příštího týdne,
+- **00:03:00 · Speaker 1:** Kdo to ještě nějak nemá, nestiž to nebo něco takovýho,
+- **00:03:04 · Speaker 1:** Že můžete si to dodělat, ten prostor stále máte. Vy jste pak jako nebrečeli, že se nějakým způsobem... To nestihli nebo něco, takže ten prostor prostě budu dělat, potestovat si to, že to fakt funguje, máte, jo.
+- **00:03:21 · Speaker 1:** Kdo chce jedničku, tak by mu to fakt mělo fungovat.
+- **00:03:25 · Speaker 1:** Tak, my se dneska pustíme na nějaký další téma, kterému se budeme věnovat, a to je pofosens a zabix.
+- **00:03:35 · Speaker 1:** My jsme si o Zabixu říkali, že Zabix používá agenty. My jsme teďka ty agenty používali k tomu, abychom monitorovali to, co ten server dělá.
+- **00:03:49 · Speaker 1:** Zabix má spoustu dalších nástrojů, pomocí kterých dokáže, spíš mechanismů, pomocí kterých dokáže získávat nějaká data, dokáže se to monitorovat.
+- **00:04:01 · Speaker 1:** My si budeme v dalších hodinách zprovozňovat pofosens router. Vy jste s ním už něco dělali?
+- **00:04:11 · Speaker 1:** Předchozí dřeťáci už nějakou zkušenost s pofosensem měli. Vy znáte ten produkt nebo ten nástroj?
+- **00:04:18 · Speaker 1:** Už jste s tím něco někde laborovali? Někde jste to instalovali ve virtualboxu ve virtualboxu?
+- **00:04:25 · Speaker 1:** Samozřejmě, můžete si to zprovozit na virtualboxu tak, jak jste zvyklí postaru.
+- **00:04:31 · Speaker 1:** Existuje pro to nějaký vagrant,
+- **00:04:34 · Speaker 1:** Který vám zase usnadní to teda pro starší verzi, protože ta komunitní verze poslední ta se instaluje trošičku jiným způsobem dost jako online, ale to si můžeme vyzkoušet obě varianty.
+- **00:04:46 · Speaker 1:** A proč toto budeme dělat?
+- **00:04:49 · Speaker 1:** Je to proto, abychom si vyzkoušeli monitorovat nějaké síťové zařízení.
+- **00:04:55 · Speaker 1:** Jak jsme si říkali, zabix jsme si zkoušeli tak, že jsme monitorovali nějakými agenty. Ty agenty se nainstalovali do serveru. Na základě toho sbíráme informace o těch server.
+- **00:05:06 · Speaker 1:** Když chceme monitorovat nějaké zařízení, do kterého nemůžeme instalovat toho agenta, můžeme přistoupit k tomu, že využijeme právě protokolu SNMP. Už to někdo slyšel SNMP,
+- **00:05:18 · Speaker 1:** Není to SMTP, je to SNMP simple network management protokol, co to někdy někdo slyšel?
+- **00:05:25 · Speaker 1:** Kde je třeba, v jaký souvislosti ještě jednou,
+- **00:05:33 · Speaker 1:** Ale u čeho, u jakého zařízení, nebo jako v jaký souvislosti? Někde jste to nastavovali na něčem, prosím?
+- **00:05:41 · Speaker 1:** Oponent Sens, tak to je podobnej produkt jako profesent, to je sesterskej produkt, kterej je evropskej, profesent je americkej. Dříve byli stejný, nějak se rozdělili v nějakém roce, to je to samý. To má stejný, má to FBSD podvozek a tím je nějaká webová aplikace, která umožňuje prostě konfigurování toho routeru,
+- **00:06:00 · Speaker 1:** Nastavování pravidel, prostě naklikání a tak dále.
+- **00:06:04 · Speaker 1:** Takže to je jakoby stejný, ale já bych u vás chtěl slyšet ještě jinou odpověď. To se na to, kde ještě jste ho mohli zaznamenat.
+- **00:06:11 · Speaker 1:** Určitě máte nějaký síťování tady, nějakou hodinu, kde se učíte sítě. Co?
+- **00:06:17 · Speaker 1:** Máte ji určitě sýrkou.
+- **00:06:27 · Speaker 1:** Dobře, tak pojem jako switch, router, já nevím, Wi-Fi AP, to jste určitě někde zaznamenali. Jsou to komponenty nebo prvky,
+- **00:06:38 · Speaker 1:** Pomocí kterých se prostě vytváří nějaká infrastruktura, síť, kterou máte tady ve škole, abyste fungovali na Wi-Fi, abyste fungovali prostě s počítačema, tak prostě potřebujete mít nějakou síťovou infrastrukturu. Ta síťová infrastruktura zase je pro nás nějakým způsobem zajímavá.
+- **00:06:56 · Speaker 1:** Chceme vědět, jestli ty cviče věží, chceme vědět, jestli ty propoje mezi těma bodama jsou funkční. A právě ty zařízení, který nám tu síťování vlastně tvoří, primárně cviče, tady třeba v reku,
+- **00:07:10 · Speaker 2:** Myslím, že tady živej,
+- **00:07:13 · Speaker 1:** Není živej, neživý.
+- **00:07:15 · Speaker 1:** Tady jsou nějaký dva cviče, sem asi nesmíte chodit, na tohle se nesmíte šahat, dolů to je zavřený, ale když asi to.
+- **00:07:22 · Speaker 1:** Tady něco vítrá, tak prostě nebudeme fungovat. Víte to jo, máme tu nějaký aduby,
+- **00:07:29 · Speaker 1:** Nějakou optikou propojený,
+- **00:07:32 · Speaker 1:** Těch svíčů, tady je celá řada, jsou to asi nějaký vyřazený starý ciska a tak dále.
+- **00:07:39 · Speaker 1:** Tyhle krabičky v sobě mají taky SRM.
+- **00:07:42 · Speaker 1:** A proč?
+- **00:07:45 · Speaker 1:** Proč to tam je, aby se přesto dalo taky monitorovat. Takže v podstatě Dan Záruba tam má určitě přístup,
+- **00:07:56 · Speaker 1:** Běží tady nějaký zábyx školní, běží tady zábyx vedle Fibertronu a možná tady ještě nějaký třetí zábyx, nevím.
+- **00:08:05 · Speaker 1:** Možný vím, že vím, že dan záruba, který tady vypomáhá SIT zprávou, takže to má na starosti a tyhlety věci se tady právě monitorujou.
+- **00:08:15 · Speaker 1:** Monitorujou se právě pomocí SNMP, takže v těch zařízeních, jako jsou zisko,
+- **00:08:21 · Speaker 1:** Záruba, switche, AP, nic z toho firmwaru je implementovaný SNMP implementovaný znamená, že tam je prostě doinstalovaný. Ty tam je to prostě součástí toho vnitřního firmwaru. softwareu a to se nám je produkt, který poskytuje informace o tom zařízení. Poskytuje informace o každým portu, jestli ten port je nahoře, jestli je dole, jakou má rychlost,
+- **00:08:48 · Speaker 1:** Jsou tam nějaký čítače, jako průtoku dat, že se tam zjišťuje, kolik bylo paketů přijatých, bylo odeslaných, jestli se nějaký pakety ztrácejí a podobně. Tyhle všechny informace se prostě dají získat z toho switcheho, z toho zařízení pomocí SNMP.
+- **00:09:07 · Speaker 1:** Existuje open source projekt, který se jmenuje net SNMP,
+- **00:09:15 · Speaker 1:** Který vlastně se vyvíjí už řadu let a tenhleten projekt vlastně je implementovaný ve spoustě zařízení. Spousta těch výrobců toho hardwaru prostě si nebude to SNMP psát ponovu, ale prostě použije většinou tento tento produkt. Samozřejmě těch implementací SNMP je po vícero třeba v tom. PF sensu je nějaký démon, který se jmenuje BSNMP jo, to je jako BSDSNMPBSNMP. Možná že to najdeme nějakou stránku vidíte mini mini SNMP démon.
+- **00:09:48 · Speaker 1:** Že těch implementací je samozřejmě víc, není jenom 1 jo a tady je popis toho nějaká verze a zrovna to BSNMP je v tom pofosencu a oponosencu zprovoznění.
+### 00:10:00–00:20:00
+
+- **00:10:01 · Speaker 1:** Pokud budeme v oblasti linuxu nebo budeme mít nějaké zařízení, které stojí na linuxu třeba třeba kompletně unify, jestli znáte od ubiquity,
+- **00:10:11 · Speaker 1:** Tak všechny ty produkty jsou v podstatě jsou v podstatě postaveny na linuxu. Pokud se dovnitř přihlásíte, tak zjistíte, že tam je linu. A samozřejmě je v tom i to net SNMP. Je tam v nějaký verzi, ten výrobce toho softwaru si tam to SNMP dává v tý verzi, kterou prostě má odladěnou,
+- **00:10:29 · Speaker 1:** Která funguje, jo. Takže tady na tý stránce byste našli všechny ty informace. SNMP jako takový má několik verzí, historicky verze 1, verze 2C a verze 3.
+- **00:10:43 · Speaker 1:** Rozdíl mezi jedničkou dvojkou je minimální,
+- **00:10:47 · Speaker 1:** Autentizaci se tam... používá nějaká komunita. Když se řekne SNMP a řekne se SNMP komunita, tak to znamená, že vy nastavíte na tom zařízení komunitní string, který vlastně vás zpřístupňuje k tomu zařízení. Normálně tam bývá slovo public. Takže vy jste bezpečáci, takže byste měli vědět, že prostě pokud někde zprovozníte nějaký zařízení a zapínáte SNMP, tak byste se měli vyvarovat tomu, aby tam byla použitá komunita public. Protože.
+- **00:11:18 · Speaker 1:** Můžeme si to pak třeba vyzkoušet, pokud máme public komunitu a použijeme nástroj metasploit, znáte metasploit, tak tam existujou placičný jakoby nástroje, který se dokážou na to se nemohou přihlásit a přesto se nemohou vám zjistit úplně všechno o tom zařízení a ta public komunita vás pustí a vlastně řekne vám úplně všechny informace, který to zařízení poskytuje a je to veřejný to public pro naše trénovací a testovací potřeby. Je to public úplně ideální,
+- **00:11:50 · Speaker 1:** Prostě nemusíme to nastavovat, ale prostě vy byste měli vědět, že pokud mám nějaký zařízení, tak jsem tu komunitu chtěl nastavovat. Měl bych tam dávat něco jinýho než public, nějakej string, něco prostě, co nebude úplně viditelný. V tý síti je to samozřejmě čitelný, protože to samozřejmě není šifrovaný v verzi 1 a 2. Verze 3 už umí šifrovat s tím, že tam jsou různý typy šifér, různý kombinace, jakoby uživatele nesla.
+- **00:12:19 · Speaker 1:** Takže ta verze 3 přinesla i šifrování, což je super. Samozřejmě s tím spoustu práce, s nastavováním, s konfigurací na straně toho, kde to běží, na straně toho, kdo to monitoruje. Ale prostě to sebou nese od ta složitost.
+- **00:12:34 · Speaker 1:** SNMP verze 3 je šifrovaný, takže odposlech těch dat po cestě je ztížen. Neříkám, že nemožný, ale ztížen.
+- **00:12:44 · Speaker 1:** To je potřeba vědět prostě ty vlastnosti toho SNMP.
+- **00:12:47 · Speaker 1:** Takže pokud máte... nějaký router nebo nějaký switch, tak prostě v 90 %, pokud je udržovatelný, může mít svou adresu,
+- **00:12:56 · Speaker 1:** Tak dost často nám to se bývá implementováno. Takže vy jenom kliknete na nějaký tlačítko a v podstatě se ta funkcioneda zapne, pustí se nějaký ten démon, který běží na pozadí toho zařízení a poskytuje vlastně skrze nějaký knihovny, poskytuje přímo z toho hardware ty informace. Jo, takže je tam úzká vazba mezi tím zařízením. a mezi vlastně tím softwarem, takže vlastně ten software má ty detekční mechanismy skrze ty svoje knihovny a dokáže vyzjistit stav toho zařízení.
+- **00:13:29 · Speaker 1:** To znamená, že když tamhle vytáhnu kabel z portu, tak port číslo 13, když ten kabel vyndám, tak prostě zhasne.
+- **00:13:39 · Speaker 1:** A tahleta indikace, tenhle ten stav se prostě projeví i v tom SRMP, že kdybyste si kontrolovali ten port, tak tam uvidíte, že je app.
+- **00:13:49 · Speaker 1:** Vydáte ten kabel a najednou uvidíte, že je down. Takže ten software si přečte tu informaci o tom, že ten port spadnul, že prostě spadnul. Prostě byl schozen jako ze sítě a není dostupen na jejich síti. A všechny tyto informace se dají detekovat. Takže pokud máme zabyx monitorovanej switch a budeme tam někde přepojovat nějaký kabely, tak nám to ten zabyx detekuje. Jsou na to mechanizmy, jsou na to triggery, takže si to zabyx nějakým způsobem ošahá,
+- **00:14:17 · Speaker 1:** Detekuje si.
+- **00:14:18 · Speaker 1:** Lower Discovery se detekuje počet portů, který na tom switchi jsou.
+- **00:14:24 · Speaker 1:** Ten záběh to umí dělat dynamicky. Dříve to tak nebylo ve starších verzích. Od verze 2, dneska máme osmičku, takže to už je docela dlouho. To bylo tak, že jsme museli mít na každej port extra definovanej item. Dneska je to tak, že prostě tam definujeme šablonu, ono se udělá automatický rozkrytí, takže si zjistí, kolik portů na tom switchi je a pro každej port se potom monitorujou jednotlivý hodnoty.
+- **00:14:47 · Speaker 1:** Jo, takže to jenom... Jako k tomu k tý historii toho, jak to bylo dřív,
+- **00:14:53 · Speaker 1:** Takže SRMP já po vás nechci nějaký detaily, jak se to konfiguruje, že tady existujou nějaký další doprovodný aplikace jako SRMP trap DA tak dále.
+- **00:15:04 · Speaker 1:** Tady teda musím zmínit, že existujou 2 mechanismy v tom zabixu, jakože nebo respektive v tom SRMP obecně, že buďto se z toho zabixu ptáme.
+- **00:15:14 · Speaker 1:** Toho SNMP a to nám odpoví, anebo máme takzvaný SNMP trapy, kdy to zařízení samo posílá nějaký indikace, že něco nefunguje. Jo, takže to jsou zase dva režimy, zaběg má aktivní pasivní a agenta, tady vlastně můžeme říct, že to je něco podobnýho, takže SNMP umí, nebo nějaký diskový pole třeba v minulosti, co jsem někde potkal, tak prostě na nich nešlo. Zapnout SNMP tak, abysme se dotazovali, ale bylo tam SNMP právě jako trap.
+- **00:15:44 · Speaker 1:** Že když třeba vypadl nějakej disk, tak to zařízení poslalo jenom zprávu o tom, že nevypadl mi disk, ten atén je prostě vadnej a nějaký informace k tomu. Ten Zabix umí i ty trapy přijímat, jo, využívá na to právě tu aplikaci, tady vidím dole,
+- **00:15:59 · Speaker 1:** Což je jakoby démon nebo služba, která je součástí toho CMP jako takovýho a jmenuje to CMP trap D.
+- **00:16:06 · Speaker 1:** Tak CMP trapy běžejí na portu 162, klasický CMP jenom na to dotazování, běží na Běží to na protokolu UDP, jo.
+- **00:16:19 · Speaker 1:** Říkám tady víc protokolů. SRMP jako takový je taky protokol, TCP, UDP jsou taky protokoly. Taková kontrolní otázka. Jaký je rozdíl mezi TCP a UDP?
+- **00:16:33 · Speaker 1:** To vás ještě nenaučil, ve třetáku. TCP je pomalejší a spíš spolehlivější.
+- **00:16:38 · Speaker 1:** Pomalejší.
+- **00:16:44 · Speaker 1:** Jo, jak říkáš, to částečně dobře, ale je tam někde i rozdíl.
+- **00:16:48 · Speaker 1:** TCP UDP.
+- **00:16:52 · Speaker 1:** Spolehlivost, ano.
+- **00:16:54 · Speaker 1:** Ještě někdo nějaký jiný slovo?
+- **00:16:57 · Speaker 1:** Rychlost. Rychlost ne.
+- **00:16:59 · Speaker 2:** Já se zpátky.
+- **00:17:01 · Speaker 1:** Přesně tak, je to takový to,
+- **00:17:04 · Speaker 1:** Jakože někam něco pošlu u UDP,
+- **00:17:08 · Speaker 1:** Poču to po druhý, poču to po třetí a nemám kontrolu nad tím, jestli se druhá... Zpráva ztratila. Je to nekontrolovaný prostě. Já to jenom posílám a ta druhá strana buď to přijme nebo nepřijme, ale já o tom nevím, jestli to přijelo nebo nepřijelo.
+- **00:17:22 · Speaker 1:** TCP je složitější protokol, kde dochází k nějakému potvrzení, kdy já pošlu nějaký paket a mně dojde zpátky acknowledge potvrzení o tom, že to bylo doručeno.
+- **00:17:34 · Speaker 1:** Dřív v dobách, kdy byl internet pomalej, tak to bylo strašně dobrý v tom, dneska už se to trošku vytrácí, ta funkce toho protokolu.
+- **00:17:42 · Speaker 1:** Fungovalo to tak, že vy jste posílali nějaký pakety, ty pakety se ztratily.
+- **00:17:48 · Speaker 1:** Ta protistrana řekla, ale já nemám tyhlety další, abych složil tu informaci, nějakej soubor třeba, tak je složenej z paketů. Ty pakety mají jako velikost, ty se posílají internetem.
+- **00:17:59 · Speaker 1:** A ta protistranář řekla, paket 14 a 30 prostě nemám,
+- **00:18:04 · Speaker 1:** Tak to tak přes to ignored se to ten vysílatel dozvěděl a řekl dobře, já ti posílám znova paket 13 a já jsem říkal 18 30,32 1 samozřejmě to, co se děje velmi rychle. Jo, když to řekneme jako obrazně, tak to tak to prostě, jako jako bych to bavil v rámci pošty, ale prostě je, že to strašně rychle. A to acknowledge tam prostě probíhá a to potvrzení o tom doručení, takže TCT je spolehlivější protokol, protože víme, že ta protistrana to dostává.
+- **00:18:37 · Speaker 1:** UDP je hodně hloupý, prostě jenom ta jedna strana to posílá, druhá to přijímá.
+- **00:18:42 · Speaker 1:** Historicky prostě se to takhle oddělilo, protože byly sítě, kde to UDP stačilo.
+- **00:18:49 · Speaker 1:** V rámci internetu, v rámci pomalých spojení na dálku, prostě to bylo nedostačující, tak se muselo vymyslet lepší mechanismus s kontrolníma mechanismama a to je TCP.
+- **00:19:01 · Speaker 1:** Transmit Control Protocol a UDP je teďka jenom zkratku, přesně. Jo, takže abyste věděli, tak SNMP používá UDP,
+- **00:19:10 · Speaker 1:** Což je trošku nevýhoda, protože prostě ne vždycky sety v nějakých sítích se může stát, že se to UDP ztratí, takže to má jistý punc nespolehlivosti, ale ti nemůžu říct, že by to jako nefungovalo vůbec, ale prostě když máme nějakou síť přetíženou, tak se může stát, že prostě ten zaběh se to nedozví a že prostě... Prostě se ty udp pakety někde zahazujou,
+- **00:19:35 · Speaker 1:** Což způsobí pak problémy, že to vytváří falešný indikace, že se třeba něco. Stalo nebo nestalo jo, takže můžou s tím bejt problémy.
+- **00:19:44 · Speaker 1:** Zabex to nějakým způsobem řeší tím, že tam má nějaký bulk requesty, že se dokáže zeptat na víc zpráv na naráz, takže vlastně on udělá jakoby dotaz ne na 1 zprávu, ale rovnou na celej set těch zpráv a interně si to potom rozdělí. Jo, takže jako i ta jsou tam nějaký je tam nějaká snaha, aby tohleto fungovalo jo, takže ten zabex to má takhle implementovaný, takže to je obecně o tom se.
+### 00:20:00–00:30:00
+
+- **00:20:15 · Speaker 1:** Já mám tady v tom soupisu těch zadání, který budeme samozřejmě nějakým způsobem o tom vypracovávat, tak tady mám právě starší zadání pro Pofesens a Zabix a já ho samozřejmě budu ještě předělávat, aktualizovat, protože tam některý věci jsou postaru,
+- **00:20:31 · Speaker 1:** Ale nějakým způsobem si to budeme oživovat.
+- **00:20:35 · Speaker 1:** Tak temp of a sense, jak víte, určitě, pokud jste s tím teda pracovali, tak má svoje webové rozhraní a má svoji nějakou terminálovou podobu. Jo, pokud se na něj přihlásíte, tak uvidíte něco takového, kde máte nějaké volby vypnout, zapnout, přepnout se do shellu,
+- **00:20:58 · Speaker 1:** Vypsat si logy, restartovat webové rozhraní a tak dále. A máme tam i možnost přidělovat ty interfejsy. Takže to jsou to nějaký konfigurační nástroj toho toho terminálu a pak je tu nějaký webový rozhraní, který prostě funguje jako přes prohlížeč. My se autentizujeme a uvnitř toho systému prostě můžeme nastavovat, co je potřeba, tak já to tady jako shrnu, co tam vlastně v tom zadání budeme 1 dělat, nebo my si to postupně budeme budeme rozkrývat,
+- **00:21:29 · Speaker 1:** Učit se to, takže si ten to ten PFSN nějakým způsobem zprovozníme. Zase můžeme použít vagrant. Můžete použít vlastní instalaci, to už je jako úplně na vás. Pokud můžete vlastní instalaci, tak samozřejmě můžete použít poslední verzi PF sensu. Já vám kdyžtak stáhnu, protože tam je to asi trošku změnilo.
+- **00:21:50 · Speaker 1:** Ono totiž stažení tý tý komunitní verze je podmíněno jakoby nějakou registrací v shopu. Jo, dřív to tady ještě normálně stáhnout, takže aktuálně verze 2 9 0 komunitní verze pak existuje ještě PFSense plus, kterej je většinou dodávaný na hardwaru přímo od od netgatu, což je firma, která ten PFSense nějakým způsobem podporuje a dává ho na svůj hardware.
+- **00:22:17 · Speaker 1:** Tady když dáte download, tak vás to nasměru. na nějaký shop jejich, je prostě za nula dolarů, ale je to jenom o tom, že vyberete si takovej typ image, jak chcete, jestli chcete jakoby instalaci na USBčku, nebo jestli chcete ISO. Pro naše případy by tady bylo potřeba to ISO.
+- **00:22:35 · Speaker 1:** Tohleto image type scroll, tohleto nevím úplně, co je teďka. A já myslím, že my budeme potřebovat, pokud bychom to stahovali, tak to ISO.
+- **00:22:44 · Speaker 1:** Jo, já to když takhle ten soubor někde stáhnu, abyste to měli k dispozici.
+- **00:22:49 · Speaker 1:** Abyste se nemuseli tady jako prostě v tom shopu nějakým způsobem přidávat a nějakým způsobem to řešit. Takže můžeme si vyzkoušet pak i tu, ahoj, můžeme si pak vyzkoušet i tu instalaci toho produktu přímo od PFS. To, co já jsem tady popisoval vlastně v tom zadání,
+- **00:23:13 · Speaker 1:** Tak vlastně to je nějakej PFS, který se instaluje přes Vagrant a tady vidíte, že je verze 2.7. 2. Když do verze 2 7 ten produkt fungoval trošku jinak v té verzi 2 9 už je to jiné a ten autor toho bagrant souboru nebo bagrant fileu prostě na vyšší verzi zatím nepřešel. Jo, takže takovýhle je stav.
+- **00:23:35 · Speaker 1:** Samozřejmě tady se píše o zabixu 7. My budeme pracovat se zabixem 8 a tady zase budete mít možnost použít ty vaše instalace, které jste si letěli v rámci v rámci těch svých vagrantů a nebo si to usnadníme tím, že budeme používat zabix appliance.
+- **00:23:56 · Speaker 1:** Já jsem osobně pro tu appliance, protože samozřejmě ty vaše instalace jsou nějak dělané, jsou všechny jste asi použili debias.
+- **00:24:05 · Speaker 1:** Někdo třeba Ubuntu, úplně jsem to nezkoumal, ještě jsem to neznámkoval, takže nevím.
+- **00:24:12 · Speaker 1:** Takže 1 varianta je, že si zabixe rozprovozníte skrze svý vagranty, jak jste si tu instalaci odladili.2 varianta, že použijete přímo Appliance. My jsme si o tý variantě instalace přes Appliance říkali, vzhledem k tomu, že budeme pracovat s tím zabixem jako častěji, tak bylo by možná vhodnější zprovoznit Appliance s tím, že Já ji mám už staženou, ještě ji umístím do facičnýho adresáře,
+- **00:24:40 · Speaker 1:** Tu si stáhnete, tak jak jste zvyklí postaru, vezmete si ten obotov file, importujete to do VirtualBoxu a prostě zprovozníte si tu jejich zapixovou připravenou instalaci.
+- **00:24:52 · Speaker 1:** Je to o tom, že tam máme nějaké jednotné prostředí, není to na Nebianu, je to na Rednetu, nebo myslím, že tam je...
+- **00:25:01 · Speaker 1:** Alma Linux nebo co? Já jsem na to koukal, ale oni to nezvedli, jo. Tady je verze 8,
+- **00:25:07 · Speaker 1:** Tuhletu verzi pro Open Virtualization formát jsem stáhnul a někam ji umístím a používají Alma Linux 8. Myslel jsem, že zvednou verzi, ale furt jenom na tyhle poměrně starší distribuci,
+- **00:25:20 · Speaker 1:** Což nám nevadí.
+- **00:25:24 · Speaker 1:** O co jde? My když pustíme dvě virtuální instance, jedný bude po fose, to bude zabis. Co budeme řešit za problém v tom magrantu,
+- **00:25:35 · Speaker 1:** Nebo respektive pokud budeme používat magrant?
+- **00:25:39 · Speaker 1:** Co musíme vyřešit to, aby nám to komunikovalo mezi sebou?
+- **00:25:46 · Speaker 1:** Dobře, abychom komunikovali, musíme vyřešit komunikaci. To je logický. To je odpověď taková jako na nic. Co musíme vyřešit, aby nám to mezi sebou komunikovalo?
+- **00:25:59 · Speaker 1:** Přesně tak, to jsem chtěl vidět super,
+- **00:26:02 · Speaker 1:** Takže my musíme vyřešit to, aby nám ten závěh zkomunikoval s tím,
+- **00:26:07 · Speaker 1:** Tudíž musíme nastavit v tom virtuálním prostředí. Víme, jak to funguje, když to pustíme. Máme tam nějakou adresu, která je viditelná jenom v rámci toho virtuálního prostředí a my potřebujeme mezi těmi 2 virtuálkami špatně skloňuju prostě mezi těma 2 výjemkama vytvořit nějaký propoj, takže tam musíme definovat stejně. stejnou adresací, aby na sebe viděli, aby ten záběh byl schopen komunikovat s tím poposancem a naopak.
+- **00:26:37 · Speaker 1:** Pokud bychom nějakou konfiguraci navíc neprovedli, tak nám to komunikovat nebude.
+- **00:26:44 · Speaker 1:** Už jste takhle pracovali, někdy byste měli víc virtuálek a mezi sebou jste museli nastavit nějakou jednotnou síť.
+- **00:26:51 · Speaker 1:** Takže s tím máte nějaký zkušenosti.
+- **00:26:53 · Speaker 1:** Na straně tý virtuálky Linuxový,
+- **00:26:57 · Speaker 1:** Já vám k tomu dodám nějaký Patřičný soubor, který prostě vy přidáte do konfigurace, přihlásíte se tam s háčkem, dáte to, nastavíte si, že chcete přidat 2 síťovku ručně tam vložíte soubor do patřičového adresáře, který říká, tady je druhej interface,
+- **00:27:20 · Speaker 1:** Bude konfigurovaný tak, že tam bude napevno adresář 1268 10 něco třeba.
+- **00:27:27 · Speaker 1:** Přidělíte přímo adresu napevno v tom vagrant file pro ten profer sense si vytvoříte podobnou síť, definujete zase stejný síťový rozsah a na základě to bude komunikovat. Jo, to je takový jako popis toho, jak to budeme realizovat, až to budeme řešit.
+- **00:27:50 · Speaker 1:** V rámci toho popisu, který tady v tom zadání mám, který samozřejmě, jak jsem říkal, bude upravený ještě,
+- **00:27:57 · Speaker 1:** Tak je ta část, která je nutná provést na tom zařízení. Pokud něco chceme monitorovat, tak musíme většinou na tom zařízení zapnout tu funkcionalitu. Musíme zapnout to SNMP, musíme ho nějak zkonfigurovat, aby nám fungovalo. Pokud byste používali cokoliv jinýho, ať to bude unify, ať to budou nějaký vaše routery doma, vždycky musíte to. To se nemohlo zapnout, jo. Vidíte, že tady port 161,
+- **00:28:24 · Speaker 1:** Vy si můžete to provozovat na jiným portu, jo, z nějakýho bezpečnostního, ale je to takový nestandardní, pak se to hůl dohledává, pokud k tomu přijde někdo jinej,
+- **00:28:33 · Speaker 1:** Takže asi dobrý dodržet ten standard, ale samozřejmě dělá se to, že se to provozuje třeba na jiných portech, jo, takže to může být na jiný hodnotě.
+- **00:28:41 · Speaker 1:** To se nám poskytuje vložení nějakých základních informativních hodnot, jo. Tady v tom případě nějaká lokace, takže kde to je. Králové systémový kontakt, to je nějaký správce? Jo, jsou tam na to nějaký položky, respektive ten koncept SRMPS tím počítá, že se identifikuje to zařízení a plus tam je ta komunita,
+- **00:29:05 · Speaker 1:** Takže v rámci toho pofle sensu vlezeme do services tam máme,
+- **00:29:11 · Speaker 1:** Tam máme službu SRMP, tady se nám řekne formulář, my dáme enablovat, naplníme tam ty položky, nemusej bejt naplněný, ale ten port tam bejt musí.
+- **00:29:20 · Speaker 1:** Ale ty ostatní nemusej, ale když tam jsou, je to lepší. A jak si potom ověříme, že to funguje?
+- **00:29:28 · Speaker 1:** Existuje balíček do všech možnejch linuxových distribucí, od Debianu počínaje až po i ten redhead.
+- **00:29:37 · Speaker 1:** Existuje SNMP, net SNMP produkt, o kterým jsme říkali na začátku, tak ten má vlastně svůj balíček,
+- **00:29:45 · Speaker 1:** Soubor programů. Jedním z těch programů pro práci s tím SNMP je právě SNMP.
+- **00:29:51 · Speaker 1:** Existuje CMP get, jo, na získání těch hodnot ten walk je takovej jednodušší, protože vy mu vlastně strčíte tu cestu,
+### 00:30:00–00:40:00
+
+- **00:30:00 · Speaker 1:** Ty informace, který chcete, a on vám to prostě vypíše, vypíše jakože stromově, že vám prochází celý ten strom a vypisuje vám všechny hodnoty. Tady v tom případě, když si volám takhle to CMP, tak mi to vrací, vlastně vypíše mi to tyhle ty hodnoty, jo, že tady dám to systém, klíčový slovo. U některých CMP implementací to systém nevrací, když to dáte bez z toho systému, tak vám vyjede celý ten strom, pokud je to funkční.
+- **00:30:24 · Speaker 1:** Pokud je to SNMP jako takový, vy máte správně komunitu a komunikujete se správným zařízením. Zase je to o tom, že komunikujeme se SNMP verze 2. My si to nebudeme komplikovat, asi nebudeme zapínat SNMP verze 3, abychom šifrovali. Samozřejmě mohli bychom, pokud by nás zajímala vyšší bezpečnost, ale v rámci našeho trénování a cvičení budeme používat SNMP verze 1, případně 2C.
+- **00:30:51 · Speaker 1:** Takže takovýmhle způsobem potom vypadá ten výpis s tím, že ten výpis vám ukazuje verzi toho firmwaru nebo té té verze toho kernelu, který v tom pof sensu je aktivní. Vidíme, že pak tady máme ten kontaktní string, který se nám propíše vlastně z toho formuláře se nastaví do té konfigurace toho serveru a nebo toho CRMP jako takového a potom si tu informaci takhle vypíšeme.
+- **00:31:17 · Speaker 1:** Tady pak nám vypíše nějaký hostname a nějakou tu lokaci jsou ty základní údaje, který jsme tam nastavili ručně. Ostatní údaje už to bude vypisovat jakoby ty, který jsou živý v tom systému.
+- **00:31:31 · Speaker 1:** Tady třeba narutu jsem kdysi tady to mám odkázaný jsem kdysi psal nějakej článek právě na téma PF sensu.
+- **00:31:39 · Speaker 1:** Monitorování pomocí SNMP a Zabixu,
+- **00:31:43 · Speaker 1:** Kde tady je celej článek popsanej, prostě jakým způsobem se to dá, že se ten PFSN dá monitorovat pomocí Zabix agenta, protože PFSN je jeden z mála routerů, nebo i oponsense, do kterého můžete nainstalovat Zabix agenta. Jo, takže vy to SNMP nemusíte používat, vy můžete použít to moje klasickýho Zabix agenta, jako by to bylo, jako by to byl prostě router,
+- **00:32:06 · Speaker 1:** Nebo jak to byl normální operační systém, který monitorujete. Jo, takže to je velká výhoda, že ten, že ten balíček nebo ta routerovací distribuce, když to tak nazvu, ono se to takhle nenazývá obecně, ale prostě. Ten systém poskytuje instalaci balíčku a to instalace agenta i proxy. Co je za Big Proxy, jsme si kdysi říkali. To je taková šikovná věc,
+- **00:32:33 · Speaker 1:** Můžu klidně odskočit na ten svůj enceladus,
+- **00:32:40 · Speaker 2:** Kde...
+- **00:32:44 · Speaker 1:** Tady třeba je vidět monitorování starlinku, co mám na chalupě jo, že tam nikdo není, takže tam tady se dělala nějaká aktualizace. Vidíte, že je connected nějaká verze jo, takže a když jsem mluvil o těch proxinách,
+- **00:33:02 · Speaker 1:** Tak zabig server umožňuje monitorovat přes proxy jo, takže ten zabig je, který já provozuji na enciladus PFSNCZ,
+- **00:33:10 · Speaker 1:** Tak na něm mám definovaný nějaký.
+- **00:33:13 · Speaker 1:** Proxy, to jsou všechno PFSense routery, jo. A na těch PFSense routerech je nějaká verze Zabixu, Zabix proxiny a skrz tu Zabix proxy já jsem schopen monitorovat ty zařízení uvnitř.
+- **00:33:26 · Speaker 1:** Jo, třeba tady zubárna Dentmode ve dvoře,
+- **00:33:30 · Speaker 1:** Nějak se jim tam o ten router starám,
+- **00:33:33 · Speaker 1:** Tak tam mají prostě nějakej ČSOB terminál, mají tam nějakej syslog, což je server, na který se ukládají zdální logy právě. z toho routeru a mají tam nějaký APčka, mají tam nějaký Unify, nějakej Switch a tyhle ty zařízení se tam monitorujou skrz tu zabix proxy.
+- **00:33:53 · Speaker 1:** Zase je takovej ten koncept, mám zabix server někde v internetu, připojuju se na zabix proxy a skrz tu zabix proxy jsem schopen se jako uvnitřku tý sítě kontrolovat ty zařízení. Takže tímhle způsobem to pak funguje.
+- **00:34:11 · Speaker 1:** Jo, takže je možno používat za big CEO agenta, který se instaluje skrz balíčky na tom routeru a nebo je možné použít právě to SNMP. Tady vidíme ty balíčky, které tenkrát v té verzi byly na verzi 3. Ten článek je starej,
+- **00:34:27 · Speaker 1:** Dneska je verze větší vyšší.
+- **00:34:31 · Speaker 1:** V tom článku tady popisuju právě ty možnosti nastavení nějaké šifrování a takové.
+- **00:34:38 · Speaker 1:** Jaké hodnoty se z toho dají získat nějaký stručnej soupis typicky agentskejch čeků, jako je verze verze agenta nějaký CPU.
+- **00:34:51 · Speaker 1:** Informace o procesoru, context switch a pak nějaký samozřejmě síťovací informace, jako je NETIF, což je právě incoming traffic a outgoing traffic. Jo, jsou to informace o trafficu toho danýho interfaceu, jo, kolik paketů přišlo dovnitř, kolik šlo out. A tohlety informace my pak jsme schopni zaznamenat v grafu a vlastně tady v tom Zabixu, kde mám ten Starlink. Třeba tak tam je vidět právě ten traffic.
+- **00:35:24 · Speaker 1:** Jo, já když tam dám víc dnů za sebou,
+- **00:35:26 · Speaker 1:** Tak tady třeba byla nějaká aktivita. Tady vidíte, že? tam prostě na tý chalupě přes ten Starlink někdo komunikoval, co jsem byl asi já.
+- **00:35:36 · Speaker 1:** Jo, takže to zelený jsou jakoby downlink a to modrý je uplink, jo. Samozřejmě si to můžete obarvit i obráceně, to je prostě na vás. Jo, takže výsledek vlastně toho čtení informace ze SNMP může vypadat tímhle způsobem.
+- **00:36:00 · Speaker 1:** My bychom se tady podívali třeba na ten switch,
+- **00:36:04 · Speaker 1:** Který je právě,
+- **00:36:06 · Speaker 1:** Který je právě monitorovaný přes SNMP,
+- **00:36:09 · Speaker 1:** Tak tenhle ten tam nemám šablonu nasazenou, tak to musíme kouknout jinam.
+- **00:36:23 · Speaker 1:** Tak tady máme nějaký switch, který je monitorovaný přes SNMP, tak vidíte, že se tam vlastně detekujou jednotlivý porty a pro ty pro těch pro ty jednotlivý porty se čmárají grafy. Tady jsou nějaký ty.
+- **00:36:37 · Speaker 1:** Agregovaný porty, ty se tam nepoužívají, ale ten záběh se detekuje, takže musíme skákat ty agregovaný a dostaneme se k portům, který normálně jsou na tom switchi. Takže vidíme, že tady máme port 0 nebo port 1 a je to gigabitovej interface. Tady máme nějakej traffic,
+- **00:36:59 · Speaker 1:** Se koukneme dál, tak vidíme, že tam těch portů je víc.
+- **00:37:06 · Speaker 1:** Na každém se něco komunikuje, tady třeba byl nějaký vysoký přenos, no nebyl vysoký jo, takže tímhle způsobem se dá se dá nahlížet na monitorování switchů a jednotlivých portů, že vidíme prostě traffic na těch portech.
+- **00:37:28 · Speaker 1:** Co ukázat ten 1 pod byl asi nejzajímavější,
+- **00:37:32 · Speaker 2:** Tady moc velké přenosy nejsou ještě dál, tak to jsem přeskočil.
+- **00:37:56 · Speaker 1:** Jo, takže takhle, když si to tady takhle přiblížím, tak vidím prostě ten aktuální čas a ty přenosy na tom konkrétním portu.
+- **00:38:06 · Speaker 1:** Jo, takže tak to pak může vypadovat vypadat vypadat ta komunikace těch switchů. Tady je samozřejmě víc, já si je můžu jednotlivě procházet.
+- **00:38:20 · Speaker 1:** Já tam nemám odfiltrovaný ty agregovaný ty agregovaný porty,
+- **00:38:27 · Speaker 1:** Takže to ne úplně všude zobrazuje ty informace tady zrovna nemám to se zapnutý jo takže takže tak.
+- **00:38:47 · Speaker 1:** V tom článku se podrobně popisuje i to, jakým způsobem to SNMP se používá, že se tam používá ten BSD démon.
+- **00:38:55 · Speaker 1:** Co je potřeba vědět,
+- **00:38:58 · Speaker 1:** Že existujou v rámci terminologie SNMP existujou nějaký miby.
+- **00:39:03 · Speaker 1:** Je to nějakej definiční soubor, kterej prostě říká.
+- **00:39:07 · Speaker 1:** Co ta hodnota prezentuje jo v rámci pofsenců je těch knihoven, který se který vlastně poskytujou ty informace je několik nejzajímavější. Pro nás je právě tahleta knihovna. Která vlastně nám říká přímo informace o tom paket filtru. Paket filtr je vlastně mechanismus, který pochází z open BSD a vlastně je implementovaný jak v oponesensu, tak v tom pofesensu. Je to prostě ten firewallový mechanismus, který je spojený přímo s tím operačním systémem.
+- **00:39:39 · Speaker 1:** Stejně jako máme taková kontrolní otázka,
+- **00:39:43 · Speaker 1:** Jaký znáte linuxový firewally v linuxových distribucích?
+- **00:39:50 · Speaker 1:** Já vím, že Linux si prostě moc neděláte tak jinak, jaký znáte firewall ve windowsech deflender ano, to je přímo firewall, který je přímo od Microsoftu, který je implementovaný ve windowsech.
+### 00:40:00–00:50:00
+
+- **00:40:06 · Speaker 1:** Někdy se vypíná, někdy se nahrazuje něčím jiným.
+- **00:40:10 · Speaker 1:** Každopádně dneska většina těch operačních systémů má v sobě integrovanej firewall přímo jakoby by design, že to prostě ten systém, dřív to tak nebylo, ale dneska je to naprostým běžným standardem. V Linuxech je nějaká historická linie starších firewallů,
+- **00:40:33 · Speaker 1:** IP tables,
+- **00:40:36 · Speaker 1:** To je vlastně starší firewall.
+- **00:40:38 · Speaker 1:** Dneska je ten poslední se jmenuje netfiltr jo aktuálně v debianu je netfiltr, který prostě je v každý distribuci.
+- **00:40:49 · Speaker 1:** K dispozici většinou, když se to ten systém nainstaluje, tak vlastně ten firewall je buďto vypnutej a nebo tam jsou nějaký pravidla, který povolujou všechno. Jo, takže vy, když máte infrastrukturu serveru, tak na každém serveru můžete mít firewall a na každém serveru můžete povolovat jenom to, co chcete. Jo, pak můžete mít samozřejmě omezení na switchích a tím vlastně definujete nějakou bezpečnost, aby vám to komunikovalo jenom tam, kam chcete přestávka.
+- **00:42:05 · Speaker 1:** Co?
+- **00:42:07 · Speaker 1:** No, nie, to za samostopni pracy. No samozřejmě, jak jsem vám říkal na začátku hodiny, že na to máte ještě čas to dopravit, že jsem to ještě neznámkoval, takže ještě furt máte prostor si to tam jako dodělat.
+- **00:42:22 · Speaker 1:** No to byla, vy jste naznamoval tu nejnovější,
+- **00:42:26 · Speaker 1:** Ne? To byla ta... A to původní si můžeš taky opravit, není problém. Stačí opravit, napsat do chatu, já jsem v tomhletom jako nemám nějaký problém.
+- **00:42:35 · Speaker 1:** Když uvidím výsledek, že to je opravený, není problém.
+- **00:42:40 · Speaker 1:** Pokud ti nebude fungovat repozitář ten školní, tak si to založíš v tom soukromým repozitáři, nevím, jestli jsi ten problém řešil, ale pokud máš oba ty repozitáře založený v tom školním repu, co ti to proběhlo, asi jo, to se můžeme podívat, to se můžeme podívat klidně hned.
+- **00:43:05 · Speaker 1:** To jako to chceš po mně moc.
+- **00:43:09 · Speaker 1:** Jaký je tvůj username?
+- **00:43:18 · Speaker 1:** Tak Palačinka má strata má dva repozitáře. Jo, jeden je ta autoregistrace, druhej je tenhle ten, tenhle ten jsem ještě neznámkoval, tohleto jsem známkoval.
+- **00:43:27 · Speaker 1:** A tady v podstatě,
+- **00:43:30 · Speaker 1:** Co tady je špatně? Zaprvé ten text je původní, takže tam se jako nic nezměnilo.
+- **00:43:38 · Speaker 1:** Já totiž mám pocit, že tys dostal pětku, protože tam nebyla 0 změna,
+- **00:43:44 · Speaker 1:** Že prostě v tom repozitáři není nic, co by se změnilo. Proto je, proto je 5.
+- **00:43:50 · Speaker 1:** V tom případě je potřeba si to zkontrolovat. Pokud to máš tady v počítači někde hotové, tak je potřeba si to zkontrolovat,
+- **00:43:57 · Speaker 1:** Případně si provést tu sekvenci.
+- **00:44:00 · Speaker 1:** Kdy vlastně pomocí gitu si ty soubory přeneseš do toho repozitáře.
+- **00:44:06 · Speaker 1:** Víš, jak se to dělá?
+- **00:44:09 · Speaker 1:** Git klon se zkopíruje tohleto celý k tobě, ty tam uděláš nějaký změny, pak dáš git add,
+- **00:44:15 · Speaker 1:** Přidáš tam ty soubory, pak dáš git commit, napíšeš tomu nějaký komentář, tady se zobrazí. Vidíš, že tady je initial commit, jo, to je prostě tam není změna.
+- **00:44:25 · Speaker 1:** Já když se podívám k někomu jinýmu a nevím, jestli má, jestli něco udělal tady.
+- **00:44:32 · Speaker 1:** Tady je to to samý, panáčku. Tady není vůbec nic.
+- **00:44:37 · Speaker 1:** To je další koule, panáčku.
+- **00:44:39 · Speaker 1:** Jako ty mi dáš čistý list papíru. Tady máš zadání, to zadání tady prostě jako nějakým způsobem dostal z elektronický podobě, je tady popis všeho, obrázky tady zadaný a já chci prostě tu změnu.
+- **00:44:53 · Speaker 1:** Součástí zadání bylo i promazat ty staré věci, aby tam bylo jenom to, co ty odevzdáváš.
+- **00:44:59 · Speaker 1:** Jo, takže abyste upravili ten readme, abyste tam změnili ten text, prostě vyhodili ty obrázky a dali tam jenom to vaše tady to, co chci k odevzdání k odevzdání tohodle požaduji tohle magrant file, který bude fungovat readme, který upravíš nějaký popis toho, jak jsi to celý dělal,
+- **00:45:17 · Speaker 1:** Tady pak nějaký popis bodování,
+- **00:45:20 · Speaker 1:** Jo. Takže obě ty práce máš, že jsi ti vytvořil repozitář, to znamená, že jsi kliknul na to, co jsi měl a vzal se template a tobě se založil repozitář. Tohle jsi udělal, ale nic víc. To já nic jinýho nevidím, já nic jinýho nevidím, jo.
+- **00:45:38 · Speaker 1:** Jako můžeme udělat nějakou výjimku, že to třeba neodevzdáš v repozitáři, že to třeba pošleš v zipu, ale tohle jsem po vás fakt nechtěl, protože vás chci naučit s tím Gitem,
+- **00:45:50 · Speaker 1:** Jo.
+- **00:45:51 · Speaker 1:** Můžeme udělat nějakou úlevu? Pošli mi to zipu, nebo nějak to odevdej tak jako odevzdáváš odevzdáváte něco jiného nějaký tady onedrive nebo něco, když tam uvidím?
+- **00:46:01 · Speaker 1:** To, co jsi vytvořil, když si to pustím, bude to fungovat, něco to bude dělat, známku změním, ale tady prostě to je čistý list papíru. Jo, obě práce. Jo, jako není problém, jako já ti tu známku i z toho původního změním, ale prostě potřebuju vidět ten výsledek. Potřebuju vidět, že jsi tam změnil to, co jsi měl, aspoň něco. Neříkám, že to bude všechno, ale jo.
+- **00:46:29 · Speaker 1:** Tak jo, není zač.
+- **00:46:54 · Speaker 2:** To zpěvačka, jo?
+- **00:47:01 · Speaker 1:** Já si pamatuju jednu Sabrinu.
+- **00:47:05 · Speaker 1:** Jo,
+- **00:47:22 · Speaker 1:** Děkuju. Tak to bude zajímavý teda.
+- **00:47:28 · Speaker 1:** Ještě ve čtyři ráno, tyjo. To zní podezřele.
+- **00:47:32 · Speaker 1:** Jestli nebude mluvit třeba korejsky.
+- **00:47:47 · Speaker 1:** Ne, číslo tvý karty určitě bude chtít.
+- **00:47:56 · Speaker 1:** Jo, jo.
+- **00:47:59 · Speaker 2:** To je jedno.
+- **00:48:10 · Speaker 1:** Ale počkej,
+- **00:48:11 · Speaker 2:** Kaufánka.
+- **00:48:13 · Speaker 2:** Tak všechny by si začaly, čtyři pět.
+- **00:48:22 · Speaker 2:** Jako nechci flexit,
+- **00:48:35 · Speaker 2:** Jo, ale koukej.
+- **00:48:51 · Speaker 2:** Pick up, yeah, remember that is a different way experience,
+- **00:48:55 · Speaker 1:** But say.
+- **00:48:57 · Speaker 1:** Jo, to není jako ten druhý vleček, jo.
+- **00:49:01 · Speaker 2:** Nechci jedno.
+- **00:49:03 · Speaker 2:** Tak jsem se rozhodl, že ho vlastně nepotřebuju.
+- **00:49:13 · Speaker 2:** Mám jen na vývoj na podporu.
+- **00:49:16 · Speaker 2:** Aby si to objednal a zrušil to a zase bych si to objednal.
+- **00:49:27 · Speaker 2:** Když to u sebe dáme tu peníze.
+- **00:49:33 · Speaker 1:** Platím to dopředu.
+- **00:49:41 · Speaker 2:** Když to zaplatíš dopředu, takže se vůbec nesnažej. Jako není jsem si jako...
+- **00:49:58 · Speaker 2:** No, ale mně přitekám, že už nedovedlo vypeklo, když jsem to dopředu koupil.
+### 00:50:00–01:00:00
+
+- **00:50:03 · Speaker 2:** Jsem čekal třeba stejně. Jsem čekal týden,
+- **00:50:22 · Speaker 2:** Tak. Šest je 91. Jaký má?
+- **00:50:28 · Speaker 1:** A ČR to Béčko?
+- **00:50:29 · Speaker 2:** Hele, tak já jí můžu. Ne, a je to vlastně.
+- **00:50:34 · Speaker 2:** Já mám na kýsli, když to vám připravím,
+- **00:50:45 · Speaker 2:** 571.
+- **00:50:47 · Speaker 2:** Prostě tam je.
+- **00:51:00 · Speaker 2:** Pavlka,
+- **00:51:01 · Speaker 1:** Když seš,
+- **00:51:06 · Speaker 2:** Tak seš, tak to jsou jako nějaký modrý.
+- **00:51:19 · Speaker 2:** No.
+- **00:51:52 · Speaker 2:** Dám to příkladné.
+- **00:52:18 · Speaker 2:** Nedalo se podle toho odzývat, jako je něco takovýho,
+- **00:52:27 · Speaker 2:** No.
+- **00:52:30 · Speaker 2:** Je to super.
+- **00:52:50 · Speaker 2:** Tak to je.
+- **00:53:00 · Speaker 2:** Že mně se nedaří tady na sdílenej disk,
+- **00:53:12 · Speaker 1:** To zase musím vyřešit nějaký práva, tam překopírovat prostě ten ova file za bixu, abyste si zkusili tu appliance,
+- **00:53:22 · Speaker 1:** Takže si si každej stáhněte prostě sám, to prostě nejde.
+- **00:53:28 · Speaker 2:** Takže takže ze strany k zabixu já bych rád,
+- **00:53:49 · Speaker 1:** Abyste si to vyzkoušeli tu appliance vytvořit. Jo, my jsme si teď zabix instalovali skrze skrze vagrant a naše instalační skripty.
+- **00:53:58 · Speaker 1:** A já chci, abyste si vyzkoušeli instalaci tohodle ovo file,
+- **00:54:02 · Speaker 1:** Takže zabix get zabix appliance a tady je open virtualization format OVF. Ten si stáhnete pro verzi zabix 8 až to asi to stáhne, tak to tak tam je nějaký je to je to nějaký tar je to nějaký archiv, ten si rozbalíte do svého domovského adresáře a máte tady OVF, což je. Definice definice toho virtuálu v nějakém XMLA samotný disk,
+- **00:54:33 · Speaker 1:** Kde ta instalace je vytvořená jo, takže si teď máte za úkol v rámci téhleté 2 hodiny si ten záběh zprovoznit.
+- **00:54:44 · Speaker 1:** Podotykám, buďte trpěliví, až se to pustí, nechte to běžet, protože můžete to na pozadí sledovat, co se tam děje po instalaci. On tam vytváří to schéma a tak dále. A pokud to vypnete dřív. než to, tak vám to musí doběhnout.
+- **00:54:58 · Speaker 1:** Respektive tady v tom manuálu je to popsaný vlastně, co ta appliance, jak to funguje, tady máte návod, jo, takže máte teďka samostatnou práci s tím, že chci vidět prostě, že na konci budete mít za bixy instalovaný. Je to berlička pro všechny, kterým třeba nefungovala ta vaše individuální instalace ve Vagrantu, prostě zprovoznit za bix appliance byste měli umět naprosto... To všichni jo, že na konci hodiny kdo to nebude mít dostane kouli.
+- **00:55:45 · Speaker 1:** Chtěl jsem vám to dát na sdílený disk, ale bohužel tam nemám práva zase to musím zas řešit, takže si to stáhněte každej sám a prostě proveďte import toho té virtuální appliance do vašeho virtualboxu.
+- **00:56:05 · Speaker 1:** Mělo by to vypadat asi takhle, že tam budete mít zabix appliance 800.
+- **00:56:14 · Speaker 1:** V rámci nějaký úpravy před tím, co budeme dělat a že budeme řešit nějaký síťování, tak než to pustíte, tak ještě můžete upravit nastavení a přidat tam druhou síťovku.
+- **00:56:26 · Speaker 1:** Zapnout druhou síťovku, povolit, to můžete pak vypnout, zapnout, to můžete udělat potom, jo.
+- **00:56:33 · Speaker 1:** A tady vnitřní síť.
+- **00:56:35 · Speaker 1:** No abyste tam měli připravenou tu 2 síťovku jo, takže já si to tady už takhle udělám, takže tam jsem si modifikoval tu appliance tak, že jsem upravil nastavení sítě tak, abych tam měl 2 síťovky virtualizované nejenom tu 1, která tam je v té definici a tady když to pustím,
+- **00:56:52 · Speaker 1:** Tak by to mělo běžet.
+- **00:57:02 · Speaker 1:** Ideálně je si pustit tu ten terminál, abyste věděli, co to dělá a případně případně viděli, jak to bootuje, abyste věděli, že to doběhlo.
+- **00:57:14 · Speaker 1:** Jo, počkej, my jsme tam ještě jo, jasně, až to to jsme měli udělat taky předtím. Pokud jste ještě to nepustili takhle jako já, tak je dobrý si tam udělat ten port forward, abyste se na ten na tu na ten zabix dostali jo opět. Je to o tom, že vy si pustíte virtuálku a vy tam musíte udělat portforward, abyste se dostali na to webový rozhraní, jo, případně portforward ještě na to SSH. To si musíte nastavit ručně. Já to neudělal, takže já to musím, já to musím nějakým způsobem nechat doběhnout a měnit to až potom.
+- **00:57:45 · Speaker 1:** Pokud to budete chtít teďka vypnout, tak je teď je to špatně. Teď teďka je to ve fázi, kdy to ještě nedoběhlo, já se tam schválně přihlásím.
+- **00:57:57 · Speaker 1:** Root a heslo je za bix do té appliance.
+- **00:58:01 · Speaker 1:** Tady vám to píše dokonce, že se pak přes to webové rozhraní připojíte na admina a za bix,
+- **00:58:07 · Speaker 1:** Ale já si tady pustím nějakej top, abych viděl, že to jako ještě něco dělá, že prostě to nějakým způsobem je vytížený a vidíte, že.
+- **00:58:19 · Speaker 1:** Po tom startu to pak nějakým způsobem ještě dál něco dělá a bude to importovat to schéma do té do té databáze. Jo, aspoň to tak dřív bylo třeba v téhle té verzi změnili, ale nejlepší, co může být, je. Si ověřit, jestli opravdu jestli opravdu tam ten zabix jako běží jo, takže nějakýma klasickýma diagnostikama, jakože vypsání souboru logu zabix serveru,
+- **00:58:49 · Speaker 1:** Takže var log, zabix, zabix server log a tady bych měl vidět, že to běží, takže vidím, že zabix server běží.
+- **00:58:58 · Speaker 1:** Vypadá to, že to jede.
+- **00:59:02 · Speaker 1:** Když si pustím mysql, tak zase není tam rootový heslo, aby to bylo jednoduchý.
+- **00:59:10 · Speaker 1:** Dám tam use zabix show tables.
+- **00:59:20 · Speaker 1:** A vypíše mi to tabulky, které jsou v tom v té databázi. Jo, vždycky byly problémy s tím, že ta databáze se nezaložila, nevytvořila, neimportovala. Jo, tak v tom případě to proběhlo. Buď to už to mají udělaný tak, že už to tam je naimportovaný a nebo to prostě problém bez problémů,
+- **00:59:36 · Speaker 1:** Ale já se na tu virtuálku nedostanu, protože nemám tam ten port forward. On jde nastavit v podstatě za chodu, jo, takže nemusí se ta virtuálka vypínat. Já to jdu udělat nastavení.
+- **00:59:50 · Speaker 1:** Síť a u toho prvního interfaceu dám nastavení portu a tady musím dát zase nějaký www, TCP,
+### 01:00:00–01:10:00
+
+- **01:00:02 · Speaker 1:** Localhost adresa.
+- **01:02:52 · Speaker 1:** Tak.
+- **01:03:40 · Speaker 1:** No.
+- **01:03:56 · Speaker 1:** Já už to mám nainstalovaný,
+- **01:04:00 · Speaker 1:** Vidíte, že tam mám 2 síťovky, že tam mám ETH 0 ETH 1 AV tom popisu toho původního zadání je právě informace o tom, že si nějakým způsobem nakonfigovat tu 2 síť. Tady je adresář network script, kterej jsem vám tam připravil a je tam právě soubor IVCFG ETH 0 1 a tady je nějaká konfigurace.
+- **01:04:21 · Speaker 1:** Jo nastavení sítě nebo nastavení IP adresy u debianu, případně u redheadu je jiný. Jo, ty distribuce to mají jinak redhead to dělá. právě tímhle způsobem, takže tady vlastně mám tu definici, tenhle ten soubor a tenhle ten obsah tam musíte vložit, abyste naučili ten druhej interface, že má síťovat.
+- **01:04:43 · Speaker 1:** Jo, já vám to říkám jenom proto, že to budete řešit v tom zadání, takže si to teďka můžete jako procvičit, máte na to prostor. Co je důležitý, aby vám ta appliance běžela?
+- **01:04:53 · Speaker 1:** Na to, aby běžela, opakuji, musíte nastavit port forward.
+- **01:04:58 · Speaker 1:** To se dělá v nastavení síť tady máte 1 síťovku 2 síťovku 2 síťovka tu dáte enablovat a dáte, že že je to typ vnitřní síť a pojmenujete to inet net jo to je ta 2 síťovka ta, kterou budeme nastavovat na to propojení s tím podfesencem a 1 síťovka je na je typu nad a tady je port forward nastavení portu, takže my musíme definovat nějaký název VVV je to nepodstatný. TCP,
+- **01:05:30 · Speaker 1:** Localhost, port, na který to budeme portforwardovat a port, na kterým běží ten webovej server, což je port 80. Tohle dám OK, OK a tím se dostanu na 127001, což je localhost, port 8080.
+- **01:05:51 · Speaker 1:** Nic těžkýho to podle mě není, tohleto už byste měli jako zvládat.
+- **01:05:57 · Speaker 1:** Máme tam ty 2 síťovky a až to budete mít, tak si můžeme zkusit tu 2 síťovku nastavit.
+- **01:06:06 · Speaker 1:** Je to jiný než například ten port forward nám řešil vagrant. Jo, my jsme, já jsem po vás chtěl, abyste do vagrantu dali patřičný patřičnou řádku, která. Zjistila to, že se,
+- **01:06:19 · Speaker 1:** Že se vám přidá ten portfolovat automaticky. Jo, tady v tom případě. Je to jinak, my si instalujeme appliance, která už je botová, předinstalovaná, my tam jenom stačíme, importujeme do toho VirtualBoxu,
+- **01:06:35 · Speaker 1:** Všechno je tam přednastavený, všechno je to stejný.
+- **01:06:39 · Speaker 1:** V rámci vašich instalací se tam doinstalovat nějaký programy a tak dále, tady můžete pak už potom si tam taky něco doinstalovat, ale ten vagrant byl automatizovanej, byl takový chytřejší.
+- **01:06:50 · Speaker 1:** Já vás nechci teďka jako učit zase zpětně něco starýho, ale je potřeba si osvojit oba ty světy. Jo, tenhle ten byste měli znát, ten s tím magrantem je pro vás novej, ale zase ta instalace trvá díl a pro tu naši práci bude ta appliance jako asi lepší, protože v ní budeme dělat právě to přidání síťovky, ale samozřejmě, pokud si to rozjedete tou vaší instalací, no problem, ale tu appliance byste měli dneska, dneska a minimálně mít zprovozněnou v tom vašem zadání.
+- **01:07:20 · Speaker 1:** Možnost používat tu vaši instalaci, ale podmínkou toho zadání bude, že v tom odevzdaném zadání bude celá ta instalace.
+- **01:07:29 · Speaker 1:** Jo, to jenom abyste jako věděli, že už to budete chtít používat, tak to musí být součástí toho odevzdání a musí to fungovat.
+- **01:07:37 · Speaker 1:** A jako když vám to nebude fungovat, tak proto říkám, appliance je pro vás pro tenhle případ jednodušší.
+- **01:08:34 · Speaker 1:** Většině to funguje, to se dá.
+- **01:08:37 · Speaker 1:** Jestli projdete ty problémy v té manuálové stránce nebo v tom popisu toho,
+- **01:08:44 · Speaker 1:** Tam jsou všechny možné informace.
+- **01:08:48 · Speaker 1:** Kdo to má nainstalovaný,
+- **01:08:50 · Speaker 1:** Tak by si mohl přidat tu síťovku a mohl by si ji zkusit zkonfigurovat.
+- **01:08:59 · Speaker 1:** To, jakým způsobem se má přidat ta síťová karta,
+- **01:09:03 · Speaker 1:** Nebo jak se má nakonfigurovat ta karta, to máte popsaný tady v tom zadání jo spošt DKZBXS 7 pomlčka SNMP tam je adresář network script a tam je soubor,
+- **01:09:18 · Speaker 1:** Podle kterej nastavíte do patřičného adresáře, který tam je popsanej.
+- **01:09:24 · Speaker 1:** V tom zadání a tím si nastavíte tu síťovku, dáte restartovat a máte restartovat tu síťovou službu a máte funkční interface s tou síťovkou.
+### 01:10:00–01:20:00
+
+- **01:12:14 · Speaker 1:** 3 teď dostane enko že jo je to tak.
+- **01:12:21 · Speaker 1:** Cože?
+- **01:12:22 · Speaker 2:** Já jsem to ještě neznámkoval,
+- **01:12:27 · Speaker 1:** Já jsem se to ještě nedostal, ale jo jo, tak já to projdu a to a 5 kus dostal,
+- **01:12:35 · Speaker 1:** Ale kvůli tomu, že jsi měl tu ten repozitář, jsem neměl funkční ne a měl jsi to dodat. Vím, že jsi měl problém s repozitářem,
+- **01:12:42 · Speaker 1:** Že jsi tam měl nějaký ty permišny nebo něco.
+- **01:12:48 · Speaker 1:** No však jo, no a to jste si opravili, nebo nějak měli jste to odevzdat vlastní repozitáři a naposledy jsi mi říkal, že už ti to potom šlo, že jsi to smazal a znovu oklonoval nebo něco.
+- **01:13:02 · Speaker 1:** No, no, tak já to, jestli jsi zůstal kouli, tak je potřeba ji opravit. Já jsem některým dal Nko, jako neznámkovaný. Já nevím, jestli jsi to byl ty. Pokud dostal pětku neoprávněně, tak stačí se připomenout, napsat, dočatu a říct, tady mám kouly, tady mám depozitář, šlo by to opravit. Jo, já nejsem jako, že bych vám dal, dávám vám možnost prostě si to opravit, prosím.
+- **01:13:31 · Speaker 1:** Jo to já to někde najdu, no kdybych to neudělal, prosím vás, jo, jsem jenom člověk pracující, nejsem váš učitel na 100 %, tak kdybych. někdo cítil se ukřivděně nebo měl pocit, že něco není, jak by mělo bejt. Prostě vás dojdete za mnou, já vám hlavu neutrhnu, koukneme na to, opravíme to. Já nemám problém, já nemám, můj cílem není vám dávat koule, já vás chci něco naučit.
+- **01:13:57 · Speaker 1:** A i to, když vám něco nefunguje a dostanete neoprávněný kouli, tak se musíte naučit.
+- **01:14:02 · Speaker 1:** Si obhájit to, a já vám tu možnost dávám,
+- **01:14:06 · Speaker 1:** Si to vylepšit. Času na to máte mraky, já chci vidět jenom ten výsledek, jo? Já kašlu na nějaký známkování, bych se vykašlal a já potřebuju vidět ty výsledky. Rozumíte mi?
+- **01:14:17 · Speaker 1:** Takže se nebojte, jsi dostal kouli a nechceš ji mít, tak proto něco udělej a tu kouli mít nebudeš, ale já potřebuju výsledek. Jo?
+- **01:14:28 · Speaker 1:** Před třema rokama jsem tam měl Štefana.
+- **01:14:33 · Speaker 1:** To by něco nefungovalo, dostal za pět, dal jsem mu tejden na to, aby se to opravil a další hodinu říkám, Štefane, neudělal jsi nic.
+- **01:14:42 · Speaker 1:** Chceš kouli? Jo, taky dost.
+- **01:14:44 · Speaker 1:** Takže asi takhle, jo, jakože prostor na tu opravu máte, já možná jiný učitelé prostě vám takhle vstříc nevycházej,
+- **01:14:54 · Speaker 1:** Jiný učitelé tady necháváme psát matiku s otevřeným sešitem, jo, to už jsou zoufalství jako jo.
+- **01:15:00 · Speaker 1:** Takže...
+- **01:15:02 · Speaker 1:** Takže každej má metodu nějakou? Já mám metodu takovou, že prostě když uvidím výsledek, byť opožděně chápu, máte spoustu práce,
+- **01:15:12 · Speaker 1:** Vyšlo GTA 6 že jo, kdo to mastí? Přiznejte se jenom 1 2 jenom 2 mastíte GTA šestku,
+- **01:15:23 · Speaker 1:** No vidíte, já ji nemastím,
+- **01:15:25 · Speaker 1:** Já si musím počkat, až to vyjde. Na PCčko, protože nemám konzoli já.
+- **01:15:31 · Speaker 1:** Ale bohatý, prosím tě, PCčko je lepší než konzole, to byste mohli vědět všichni, ne? Zlatej Steam.
+- **01:15:39 · Speaker 1:** To je samozřejmě můj názor, jo?
+- **01:15:42 · Speaker 1:** Ne, mně se nelíbí to, že prostě vydávají a upřednostňujou jenom konzole, to mě prostě úplně vytáčí.
+- **01:15:53 · Speaker 1:** Ještě jsem pro vás si tady připravil takový takový povídání o AI. Já jsem teďka trošičku si hrál a jestli kdo to má hotový zprovozněnej ten ten tu appliance doufám, že všichni jo, chtěl bych mít všechny ruce nahoře. Doufám, že s tím nebyl problém.
+- **01:16:13 · Speaker 1:** Budeme s tím ještě pracovat dál. Takže si vám hlavu neutrhnu, ale teď chci, abyste mě chvilku poslouchali.
+- **01:16:19 · Speaker 1:** Jak moc si hrajete s AI?
+- **01:16:22 · Speaker 1:** Můžete tady máme někoho, kdo si hraje s tím hodně, tamhle jak se jmenuješ?
+- **01:16:26 · Speaker 2:** Jo, jo,
+- **01:16:29 · Speaker 1:** Příjmení, jo.
+- **01:16:31 · Speaker 1:** Ještě někdo si hraje s AI, tak jako ty třeba tady.
+- **01:16:35 · Speaker 1:** Každý si s tím hraje, přiznejte se, trošičku, ne?
+- **01:16:39 · Speaker 1:** Víte, co je MCP?
+- **01:16:44 · Speaker 1:** Kdo mi řekne, co to je MCP?
+- **01:16:47 · Speaker 1:** Já bych řekl, že to je takový jako píseček pro to AI, kde se to testuje. Ne, ne.
+- **01:16:54 · Speaker 1:** Je to nějakej mechanismus, standardizovanej protokol, kterým se komunikuje s nějakou aplikací, s čímkoliv, co prostě někde... Může to být plugin v programu, může to být síťová služba, která běží někde a komunikuje vám s routerem, nebo může to být hlavně cokoliv. Za Pixu existuje taky MCP, kdy vlastně myslím... MCP server, který přes API komunikuje s Zabixem a pak v chatu říká, jakou mám šablonu v Zabixu, mám tam tohohle hosta, on vám odpoví. Prostě se zeptá přes to API,
+- **01:17:26 · Speaker 1:** Odpoví vám, prostě, takhle to funguje. MCP serveru je celá řada, stojí hromady, že existuje MCP IO nebo co, nějaká služba, kde to MCP servis jsou všichni viditelný venku. Já jsem si trošku hrál s 3D modelama.
+- **01:17:41 · Speaker 1:** Tohle je hospoda, znáte Silvera?
+- **01:17:44 · Speaker 1:** Tak tady popisuju, jak tady se jezdí nějakej závod na kolech, takovej trošku opivu to je. Prosím vás ticho!
+- **01:17:59 · Speaker 1:** A v rámci toho závodu jsme vytvořili nějakej model, jo, dronem se nalítala tady ta hospoda, takhle to zhruba vypadalo.
+- **01:18:06 · Speaker 1:** Takhle ta hospoda vypadala, to už je vlastně vypočítanej model s nějakou texturací. Tohle je nějaký bračno modu,
+- **01:18:13 · Speaker 1:** Z toho se vypočítá takovejhle nějakej model.
+- **01:18:16 · Speaker 1:** Model je nevořezanej, takže tam je úplně všechno. Je tam tadyhle zahrádka, vzadu nějaká trampolína, prostě všechno tam je. To se samozřejmě muselo uřezat,
+- **01:18:23 · Speaker 1:** Protože to je netisknutelný potom a vzniknul z toho takovej nějakej 3 d model, jo, hospůdka, to je uříznutý,
+- **01:18:32 · Speaker 1:** To leda bylo uříznutý, ale prostě dělalo se to narychlo. Tohle byla nějaká. Taká cena pro ty závodníky, co jeli ten závod na kolech, a když jeli do cíle, tam museli vypít pět piv, jo, takovej klasickej českej závod.
+- **01:18:44 · Speaker 1:** Takhle vypadaly ty modely, když se vytiskly a vzniklo to, ten model vzniknul fotogrammetrií, takže se nafotil ten objekt jakoby dronem, vzniklo, já nevím,1000 fotek AZ toho se vypočítal ten model, jo, zajímavá technologie, takovýhle nějaký dárečky se vyrobily pro ty závodníky. Tady pak je nějakej vítěz. To je nepodstatný. Ale já jsem teďka to posunul trošku dál s tím, že jsem si hrál právě SAIASMCP. Kdo zná program blender super,
+- **01:19:17 · Speaker 1:** Tak to se vrát, že je takováhle velká účast.
+- **01:19:19 · Speaker 1:** Já jsem si zprovoznil v blenderu MCP server, napojil jsem ho na AI agenta copilot, zkoušel jsem copilot cloda a kodex primárně s kodexem. Tady vidíte obrázky,
+- **01:19:33 · Speaker 1:** Které vznikly tak, že jsem.
+- **01:19:36 · Speaker 1:** Řekl, načti si ten model toho Silveru.
+- **01:19:40 · Speaker 1:** Vytvoř mi nebo vytvoř podklady pro to, abych mohl udělat jakoby překreslení toho objektu v klasickým cadu.
+- **01:19:50 · Speaker 1:** On mi takhle udělal takovéhle náhlady, bokorysy, to si sám napozicoval a vyfotil.
+- **01:19:56 · Speaker 1:** Vysipal mi to do nějakýho adresáře jako fotky, takže vlastně vzal ten model, přesně ho napozicoval jako půdorys, bokory ze všech stran a tak dále. Jo, takže mi takhle udělali. Fotky jakoby těch náhledů.
+### 01:20:00–01:30:00
+
+- **01:20:09 · Speaker 1:** Vytvořil k tomu nějaký další data, kterým nerozumím, nějakej JSON s popisem toho objektu a navedl mě na to, abych si zprovoznil druhej MCP server,
+- **01:20:21 · Speaker 1:** Kterej pracuje s freeCADem. FreeCAD je zase aplikace, kterou můžete stáhnout. Je to prostě cadovej program pro kreslení, kódování a tak dále.
+- **01:20:32 · Speaker 1:** Takže já jsem 1 MCP řekl, prostě tady mám nějaký hotel. Tak mi z toho vytvořte nějaké podklady pro to, abych mohl vzniknout takovýhle model, jakoby který bude překreslený druhej MCP server se na to připojil AZ těch dat, které se získaly z toho modelu, vlastně oměřil zase ten model AZ toho modelu vznikly nějaké souřadnice AZ těch souřadnic se posléze vytvořil takovýhle nějaký obrázek,
+- **01:21:01 · Speaker 1:** Respektive je to je to prostě kopíruje to přesně ten tvar té budovy. a vlastně to nakreslilo samo. Říká se tomu jakoby pasportizace, jo. Byl to takovej test toho,
+- **01:21:13 · Speaker 1:** Jak AI může z 3D modelu objektu, vidíte, že ten objekt prostě je to tam nepřesný, jo, prostě je to tím, že je to vyfocený, tak tam jsou detaily, tady nějaký kabely tam vedou, to se uřízlo, tady byl ten deštník, že jo.
+- **01:21:28 · Speaker 1:** Co tam dál je? Tady napřed je ta pergola, jo, to se všechno uřezalo, vznikl z toho takovej nějakej baráček prostě, kterej prostě vznikl tou 3D 3D technologií a zadání prostě pro to AI bylo, aby z toho 3D objektu vytvořil prostě jakoby výkres.
+- **01:21:50 · Speaker 1:** Překreslený, prostě samozřejmě je to nepřesný. Jo, nemůžete to brát tak, že tohleto někdo vezme a může to extra použít. Je to o tom, že to prostě udělalo samo a trvalo to prostě 5 minut jako jo na jedný straně na druhý mě mě trvalo spoustu času nakonfigurovat ty MCPčka, protože se to učím, že to samozřejmě neumím.
+- **01:22:11 · Speaker 1:** Tak jak abyste viděli prostě, co tady dneska dovede? Jo, že prostě z 3D modelu se vytvoří takový nějaký obrázek. Já jsem to hodil do. GitHubu svýho, kde v podstatě jsou nějaký ty, jako tady tohleto je soubor, který se dá otevřít, má nějakou divnou příponu, FSCTD, který se dá otevřít tom freecadu. Kdybych ten freecad tady si nainstaloval, což by asi bylo za chvilku hotový, třeba příště, to už asi nestihneme 26, tak v podstatě byste viděli,
+- **01:22:42 · Speaker 1:** Že vlastně bych měl model, kterým si budu otáčet, můžu si v něm zoomovat a prostě měl bych model vytvořenej z toho 3D modelu, ale jakoby překrásný. do kedovýho programu. Jo, tady je zase nějaký obrázek, jenom takovej popisek, jakože z tohohle vzniklo zhruba tohle, samozřejmě tady je to dokonalejší, ale jo, a tady jsou ty popisky Blender a Blender MCP a GitHubovej projekt, FreeCAD a FreeCAD MCP. Takže takovýmhle způsobem si s tím můžete hrát,
+- **01:23:12 · Speaker 1:** Takže pokud máte čas, aspoň trošku vás to baví, zabejvejte se i MCP serverama. Jejich prostě bambilion. Pokud máte nějaký, já nevím, táta má doma účetnictví, tak prostě dneska, kdejaká aplikace desktopová se dá nějakým způsobem prohánět a dá se něco s ní pracovat. Ne, jestli tady Blender je nainstalovanej.
+- **01:23:34 · Speaker 1:** Není.
+- **01:23:36 · Speaker 1:** Blend studio nebo něco jinýho. Možná by ho tady mohl nainstalovat. Já jsem si s tím pak hrál a zkoušel jsem jednoduchý zadání. Řekl jsem prostě vytvoř mi domeček se sedlovou střechou a zkoušel jsem právě, aby to vytvořil Claude. Codex a Copilot, jo, že jsem to zkoušel v různých jakoby,
+- **01:23:55 · Speaker 1:** Abych si to otestoval, jak se chovají a tak dále.
+- **01:23:59 · Speaker 1:** Včera jsem, bohužel ty obrázky nemám nikde nasdílený, včera jsem si hrál, ale úplně jsem z toho žasnul, jakým způsobem to rychle něco vytvářelo.
+- **01:24:09 · Speaker 1:** Prostě jsem tomu řekl, vytvoř mi domeček.
+- **01:24:13 · Speaker 1:** Před ním bude stát auto s vozejkem,
+- **01:24:16 · Speaker 1:** Budou tam 3 stromy, na zahradě bude prostě pergola a normálně mi to, bohužel já to tady nemám nikde.
+- **01:24:24 · Speaker 1:** Nevím, bych vám to hodil na ten prostě takovýmhle způsobem mi to vytvořilo model model baráčku a to je vytisknutelný jako jo, prostě kdybych to chtěl vytisknout, tak to máje vytisknout.
+- **01:24:35 · Speaker 1:** Pak jsem tady zkoušel takový věci, jakože třeba vytvoř mi model obytného vozu, na kterým je kolo kajak. Prostě jsem si navymýšlel věci. Tohle už třeba by šlo hůř vytisknout, protože třeba ty blatníky jsou jako dělaný, to by se muselo předělat, že jo. Nebo respektive ho dopromptovat, aby to doupravil, aby udělal hranatý nárazníky a ne takový, který udělal, jo.
+- **01:24:57 · Speaker 1:** Pak třeba jsem komunikoval tady s Jirkou a nějak jsme se bavili, udělat to jako Lego, jo. Tak jsem řekl prostě ve stylu Lego mi udělej nebo vymodeluj, hasičský auto,
+- **01:25:10 · Speaker 1:** Jakoby 815 Tatrovka prostě nevypadá to jako Tatrovka, ale když půjdete do detailu, tak opravdu je to prostě jako Lego kostičky, ale je to prostě 3D model. S tím, že zase tohle je tisknutelný, jo.
+- **01:25:25 · Speaker 1:** Takže jako Blender a AI agent, to je slušný máslo. Je to neuvěřitelně rychlý a prostě cokoliv tomu řeknete, to vám to vymodeluje. A když to budete dál nějak doposouvat, já jsem třeba otevřel existující model a řekl jsem,
+- **01:25:40 · Speaker 1:** Domodeluj tam něco.
+- **01:25:43 · Speaker 1:** Otevřel jsem andílka takového, kterého chtěl synek před rokem vytisknout a ten andílek je takový strohý, takový to je kužel, má taková jednoduchá křídla, prostě andílek. No a protože jsem chlap a říkám, tak tomu andílku udělej z ní jako ženskou, tak udělej tomu prsa, že jo. A protože jsem chtěl nějakou nějaký křivky, aby to bylo složitější na vymodelování. Normálně ten model vzal, normálně vytvaroval, udělal andílka prostě v ženský podobě, jo. Takže jako fakt se s tím dá neskutečný věci. Tak jenom, abyste jako věděli, že se s AI dá hrát nejenom na úrovni nějakýho programování,
+- **01:26:17 · Speaker 1:** Ale tohleto je poměrně zábavný, protože.
+- **01:26:21 · Speaker 1:** Protože prostě to 3D je takový hezký, no. Tak abyste věděli, že takovouhle věc jsem si, měl jsem to dlouho v hlavě a chtěl jsem to rozhejbat, tak jsem to rozhejbal a tady je nějakej výsledek. Jo, tady jsou ty, ten objekt je tady vyexportovanej v různých formátech, v oboje to už je vlastně jakoby k 3D tisku, dejme tomu, jo.
+- **01:26:45 · Speaker 1:** Takže tak.
+- **01:26:49 · Speaker 1:** Hrajete si někdo s tím takhle, nebo na nějaký takový podobný úrovni, že byste si zkoušeli prostě propojení AI? Samozřejmě je to o tom, že mám samozřejmě placenej kodex, jo.
+- **01:27:02 · Speaker 1:** Ano, vidím tam ruku, Vítku.
+- **01:27:05 · Speaker 1:** No to o tobě to vím, že jsi s tím, ty jsi mi to říkal a ukazoval.
+- **01:27:11 · Speaker 1:** Takže opravdu dá se s tím spoustu věcí,
+- **01:27:16 · Speaker 1:** Toť konec odbočky KKAIA 3 d modelaci.
+- **01:27:29 · Speaker 1:** Já bych rád, abysme se tady třeba zprovoznili, ale to je prostě složitý v těch podmínkách, abysme si vyzkoušeli nějakej MCP server se zabixem.
+- **01:27:38 · Speaker 1:** Já to zkusím někde rozhejbat tady a napojit na nějakej tady chat třeba i ten školní s tím copilotem školně by to mohlo fungovat.
+- **01:27:48 · Speaker 1:** To nemám vyzkoušený, to si musím nějak otestovat.
+- **01:27:52 · Speaker 1:** Vítku, ty to možná víš. Školní kopilot jsi nějak testoval?
+- **01:27:57 · Speaker 1:** Nepoužíváš ho vůbec?
+- **01:28:02 · Speaker 1:** Máme právo kvitování.
+- **01:28:05 · Speaker 1:** Máte jenom, jakože můžete používat jenom čata.
+- **01:28:13 · Speaker 2:** Jasný, jasný.
+- **01:28:17 · Speaker 1:** Mně se tady teda ten chat jako otvírá, do jaký míry by šel nainstalovat tady Copilot přímo jako na desktop.
+- **01:28:28 · Speaker 1:** Tu bych tady musel sem jít někdy, nevím, připravit si to tady, vyzkoušet to, otestovat to.
+- **01:28:34 · Speaker 1:** A nějak to rozhejbat, no. Nevím, do jaký miny by vás to zajímalo, ale jak říkám, Zabix prostě má, teďka, když se podíváte na stránku Zabixu, tak konečně vyšla mobilní aplikace,
+- **01:28:47 · Speaker 1:** Která se dá zprovoznit. Je to vlastně součást vydání Zabixu 8.
+- **01:28:52 · Speaker 1:** Bohužel to vydání ty aplikace mělo nějaký opoždění,
+- **01:28:56 · Speaker 1:** Takže dá se zprovoznit Zabix infrastruktura tak, že máte mobilní aplikace, když máte osmičku. Musíme mít nainstalovanej teda nějakej zabix bridge nebo něco, aby vůbec to fungovalo, není to úplně triviální, ale prostě pokud tady ve škole třeba ten zabix, kterej používá daneček, tady záruba, bratr Filipa,
+- **01:29:23 · Speaker 1:** Tak prostě pokud by ten zabix chtěl mít dostupnej v mobilu,
+- **01:29:27 · Speaker 1:** Tak si nainstaluje oficiální aplikaci, podotýkám oficiální, těch neoficiálních aplikací pro zabix je několik v minulosti.
+- **01:29:35 · Speaker 1:** Jich bylo několik a teď už prostě je ta oficiální, takže přímo Zabix tu aplikaci vytvořil, s tím, že se musí nainstalovat nějakej bridge, nějakej jakoby mechanismus, přes kterej to komunikuje, to zprovozníte někde na bráně, napojíte to na ten Zabix a ve finále prostě mobilní aplikace vám může reportovat, co funguje, co nefunguje a vlastně tak, jak pracujete s prohlížečem, tak pracujete přímo s mobilní appkou, která je prostě vytvořená na míru tomu Zabixu, tak aby to dělalo to, co potřebujete, takže tam vidíte nějaký akce,
+### 01:30:00–01:40:00
+
+- **01:30:06 · Speaker 1:** Alerty, můžete něco nastavovat, vidíte, že jakoby ten záběh v těch obrázkách je nějak jako zmenšenej, vidíte tam ty dashboardy malinkatý, jakože nějaký autorizace, tady mají zrovna payment gateway uptime, card authorization, a k tomu máte prostě nějaký obrazovky, jo. Ještě jsem to nezprovozňoval, nemám to nikde, aplikaci už mám nainstalovanou, ale nemám to ještě rozchozený.
+- **01:30:32 · Speaker 1:** Plánuju se tomu pověnovat.
+- **01:30:34 · Speaker 1:** Je to jenom taková novinka, která se za byxem osmičkou přišla a už konečně teda je aplikace jak pro Apple, tak pro Google. Jo, abyste věděli, že se to konečně dotáhlo do nějakého stavu, který je k dispozici.
+- **01:30:54 · Speaker 1:** No, jinak je to asi dneska už všechno.
+- **01:31:22 · Speaker 1:** Jo jasně v pohodě, tak jo. já tam se půjdu podívat, když to je taky domů. Děkuju, měj se, ahoj, čau, čau.
+- **01:31:41 · Speaker 2:** Chytý oblečení.
