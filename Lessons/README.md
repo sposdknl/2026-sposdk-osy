@@ -1,6 +1,6 @@
 # Záznamy z výuky
 
-Každá odučená dvouhodinovka má samostatný soubor s datem a krátkým tématem v názvu. Soubor obsahuje přehled pro studenty a úplný automaticky upravený přepis z Plaudu. Časové značky jsou od začátku nahrávky; v přepisu mohou být chyby rozpoznávání řeči.
+Každá odučená dvouhodinovka má samostatný soubor s datem a krátkým tématem v názvu. Soubor obsahuje grafický náhled, souhrn hlavních témat a úkoly pro studenty. Text vychází z automaticky vytvořených poznámek Plaudu a je určený jako pomůcka k aktuálnímu zadání předmětu.
 
 ## Hodiny
 

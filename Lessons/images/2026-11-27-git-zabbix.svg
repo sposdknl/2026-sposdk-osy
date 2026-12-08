@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+  <title id="title">Git a instalace Zabbixu</title>
+  <desc id="desc">Schéma: změny v projektu, Git repozitář, instalace Zabbixu a důkaz funkčnosti.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101a31"/><stop offset="1" stop-color="#172b46"/></linearGradient>
+    <linearGradient id="card" x2="1" y2="1"><stop stop-color="#203a58"/><stop offset="1" stop-color="#182c48"/></linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#07101e" flood-opacity=".35"/></filter>
+  </defs>
+  <rect width="1200" height="420" rx="24" fill="url(#bg)"/>
+  <circle cx="1100" cy="-50" r="230" fill="#264b73" opacity=".24"/>
+  <circle cx="90" cy="415" r="180" fill="#206b70" opacity=".16"/>
+  <text x="56" y="58" fill="#96b8d2" font-family="Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="3">OPERAČNÍ SYSTÉMY · 27. 11. 2026</text>
+  <text x="56" y="112" fill="#f5f9ff" font-family="Arial,sans-serif" font-size="43" font-weight="700">Git a instalace Zabbixu</text>
+  <text x="57" y="147" fill="#bad0e0" font-family="Arial,sans-serif" font-size="19">Od vlastních změn v repozitáři k ověřenému výsledku</text>
+  <path d="M323 282 H430 M754 282 H861" stroke="#69bfd2" stroke-width="6" stroke-linecap="round" stroke-dasharray="7 12"/>
+  <path d="M415 270 l18 12 -18 12 M846 270 l18 12 -18 12" fill="none" stroke="#69bfd2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g filter="url(#shadow)">
+    <rect x="55" y="187" width="269" height="186" rx="22" fill="url(#card)" stroke="#376181"/>
+    <rect x="435" y="187" width="320" height="186" rx="22" fill="url(#card)" stroke="#376181"/>
+    <rect x="865" y="187" width="280" height="186" rx="22" fill="url(#card)" stroke="#376181"/>
+  </g>
+  <rect x="82" y="214" width="57" height="48" rx="10" fill="#16374a" stroke="#62d7c4" stroke-width="2"/>
+  <path d="M97 230 l10 8 -10 8 M114 247 h13" fill="none" stroke="#62d7c4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="83" y="301" fill="#fff" font-family="Arial,sans-serif" font-size="25" font-weight="700">Projekt</text>
+  <text x="83" y="332" fill="#bad0e0" font-family="Arial,sans-serif" font-size="17">soubory a vlastní změny</text>
+  <path d="M487 235 h52 l22 25 h47 M539 235 v55 h68" fill="none" stroke="#f8bb72" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="487" cy="235" r="9" fill="#f8bb72"/><circle cx="561" cy="260" r="9" fill="#f8bb72"/><circle cx="607" cy="260" r="9" fill="#f8bb72"/><circle cx="607" cy="290" r="9" fill="#f8bb72"/>
+  <text x="463" y="326" fill="#fff" font-family="Arial,sans-serif" font-size="25" font-weight="700">Git repozitář</text>
+  <text x="463" y="351" fill="#bad0e0" font-family="Arial,sans-serif" font-size="17">commit · push · popis postupu</text>
+  <rect x="895" y="215" width="75" height="61" rx="10" fill="#173f4c" stroke="#6ed9af" stroke-width="2"/>
+  <path d="M910 244 l14 13 30-28" fill="none" stroke="#6ed9af" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="894" y="316" fill="#fff" font-family="Arial,sans-serif" font-size="25" font-weight="700">Zabbix běží</text>
+  <text x="894" y="345" fill="#bad0e0" font-family="Arial,sans-serif" font-size="17">ověření a důkaz</text>
+</svg>
