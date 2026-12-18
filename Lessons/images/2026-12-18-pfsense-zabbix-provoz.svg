@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+  <title id="title">Monitoring pfSense a testování provozu</title>
+  <desc id="desc">Síťový test iperf3 vytváří provoz přes pfSense; Zabbix sleduje síťový provoz a vytížení procesoru pomocí SNMP a agenta.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101a31"/><stop offset="1" stop-color="#172b46"/></linearGradient>
+    <linearGradient id="card" x2="1" y2="1"><stop stop-color="#203a58"/><stop offset="1" stop-color="#182c48"/></linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#07101e" flood-opacity=".35"/></filter>
+  </defs>
+  <rect width="1200" height="420" rx="24" fill="url(#bg)"/>
+  <circle cx="1100" cy="-35" r="220" fill="#284f78" opacity=".25"/>
+  <circle cx="90" cy="425" r="190" fill="#225b70" opacity=".18"/>
+  <text x="56" y="58" fill="#96b8d2" font-family="Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="3">OPERAČNÍ SYSTÉMY · 18. 12. 2026</text>
+  <text x="56" y="112" fill="#f5f9ff" font-family="Arial,sans-serif" font-size="43" font-weight="700">Monitoring pfSense a provozu</text>
+  <text x="57" y="147" fill="#bad0e0" font-family="Arial,sans-serif" font-size="19">iperf3 · SNMP · Zabbix agent · 10sekundový sběr</text>
+  <g filter="url(#shadow)">
+    <rect x="55" y="188" width="292" height="182" rx="22" fill="url(#card)" stroke="#376181"/>
+    <rect x="454" y="188" width="292" height="182" rx="22" fill="url(#card)" stroke="#376181"/>
+    <rect x="853" y="188" width="292" height="182" rx="22" fill="url(#card)" stroke="#376181"/>
+  </g>
+  <path d="M352 279 H447 M751 279 H846" stroke="#69bfd2" stroke-width="5" stroke-linecap="round" stroke-dasharray="7 10"/>
+  <path d="M433 268 l18 11 -18 11 M832 268 l18 11 -18 11" fill="none" stroke="#69bfd2" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="83" y="216" width="88" height="57" rx="10" fill="#214457" stroke="#6ed9af" stroke-width="2"/>
+  <path d="M96 241 h62 M96 251 h45 M96 261 h57" stroke="#a7e7d8" stroke-width="3" stroke-linecap="round"/>
+  <text x="83" y="309" fill="#fff" font-family="Arial,sans-serif" font-size="25" font-weight="700">iperf3</text>
+  <text x="83" y="339" fill="#bad0e0" font-family="Arial,sans-serif" font-size="17">testovací provoz</text>
+  <rect x="484" y="216" width="89" height="52" rx="12" fill="#173e48" stroke="#6ed9af" stroke-width="2"/>
+  <circle cx="506" cy="242" r="5" fill="#6ed9af"/><circle cx="529" cy="242" r="5" fill="#6ed9af"/><circle cx="552" cy="242" r="5" fill="#6ed9af"/>
+  <text x="482" y="309" fill="#fff" font-family="Arial,sans-serif" font-size="25" font-weight="700">pfSense</text>
+  <text x="482" y="339" fill="#bad0e0" font-family="Arial,sans-serif" font-size="17">SNMP + agent</text>
+  <rect x="882" y="216" width="121" height="59" rx="10" fill="#173746" stroke="#e89180" stroke-width="2"/>
+  <path d="M896 258 l21-13 18 7 19-25 16 11 19-15" fill="none" stroke="#f4a58c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="881" y="309" fill="#fff" font-family="Arial,sans-serif" font-size="25" font-weight="700">Zabbix 8</text>
+  <text x="881" y="339" fill="#bad0e0" font-family="Arial,sans-serif" font-size="17">grafy provozu a CPU</text>
+</svg>

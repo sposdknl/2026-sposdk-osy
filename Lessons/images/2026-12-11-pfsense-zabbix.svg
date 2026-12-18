@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+  <title id="title">Propojení Zabbixu s pfSense</title>
+  <desc id="desc">Schéma propojení firewallu pfSense na adrese 192.168.42.1 a Zabbixu na adrese 192.168.42.2 přes vnitřní síť, s kontrolou ICMP a SNMP.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101a31"/><stop offset="1" stop-color="#172b46"/></linearGradient>
+    <linearGradient id="card" x2="1" y2="1"><stop stop-color="#203a58"/><stop offset="1" stop-color="#182c48"/></linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#07101e" flood-opacity=".35"/></filter>
+  </defs>
+  <rect width="1200" height="420" rx="24" fill="url(#bg)"/>
+  <circle cx="1100" cy="-35" r="220" fill="#284f78" opacity=".25"/>
+  <circle cx="90" cy="425" r="190" fill="#225b70" opacity=".18"/>
+  <text x="56" y="58" fill="#96b8d2" font-family="Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="3">OPERAČNÍ SYSTÉMY · 11. 12. 2026</text>
+  <text x="56" y="112" fill="#f5f9ff" font-family="Arial,sans-serif" font-size="43" font-weight="700">Propojení Zabbixu s pfSense</text>
+  <text x="57" y="147" fill="#bad0e0" font-family="Arial,sans-serif" font-size="19">Vnitřní síť · dostupnost · sběr dat</text>
+  <g filter="url(#shadow)">
+    <rect x="55" y="188" width="300" height="182" rx="22" fill="url(#card)" stroke="#376181"/>
+    <rect x="845" y="188" width="300" height="182" rx="22" fill="url(#card)" stroke="#376181"/>
+  </g>
+  <path d="M365 273 H835" stroke="#69bfd2" stroke-width="5" stroke-linecap="round"/>
+  <path d="M374 262 l-18 11 18 11 M826 262 l18 11 -18 11" fill="none" stroke="#69bfd2" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="460" y="218" width="280" height="39" rx="19" fill="#214457" stroke="#4f8198"/>
+  <text x="489" y="244" fill="#d2e7ef" font-family="Arial,sans-serif" font-size="17" font-weight="700">192.168.42.0/24 · LAN</text>
+  <rect x="493" y="288" width="91" height="35" rx="12" fill="#1d5254"/>
+  <rect x="615" y="288" width="91" height="35" rx="12" fill="#604452"/>
+  <text x="515" y="312" fill="#a6e5d7" font-family="Arial,sans-serif" font-size="16" font-weight="700">ICMP</text>
+  <text x="633" y="312" fill="#ffd0af" font-family="Arial,sans-serif" font-size="16" font-weight="700">SNMP</text>
+  <rect x="82" y="216" width="89" height="52" rx="12" fill="#173e48" stroke="#6ed9af" stroke-width="2"/>
+  <circle cx="104" cy="242" r="5" fill="#6ed9af"/><circle cx="127" cy="242" r="5" fill="#6ed9af"/><circle cx="150" cy="242" r="5" fill="#6ed9af"/>
+  <text x="84" y="309" fill="#fff" font-family="Arial,sans-serif" font-size="25" font-weight="700">pfSense</text>
+  <text x="84" y="340" fill="#bad0e0" font-family="Arial,sans-serif" font-size="18">192.168.42.1</text>
+  <rect x="872" y="216" width="89" height="59" rx="10" fill="#173746" stroke="#e89180" stroke-width="2"/>
+  <path d="M885 258 l16-18 15 9 23-25" fill="none" stroke="#f4a58c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="873" y="309" fill="#fff" font-family="Arial,sans-serif" font-size="25" font-weight="700">Zabbix 8</text>
+  <text x="873" y="340" fill="#bad0e0" font-family="Arial,sans-serif" font-size="18">192.168.42.2</text>
+</svg>

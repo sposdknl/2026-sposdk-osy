@@ -9,6 +9,8 @@ Repository pro vyuku na SPOS DK
 ## Záznamy z výuky
 
 - [Přehled hodin a přepisy](Lessons/README.md)
+- [11. 12. 2026 – Propojení Zabbixu s pfSense](Lessons/2026-12-11-pfsense-zabbix.md)
+- [18. 12. 2026 – Monitoring pfSense a testování provozu](Lessons/2026-12-18-pfsense-zabbix-provoz.md)
 
 ## Práce s Linuxem
 
